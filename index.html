@@ -236,7 +236,7 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
       <label style="margin-top:14px">今天日期（一般不用改，除非你想预览未来某天）</label>
       <input type="date" id="inToday">
       <div class="btns"><button class="btn ghost" id="btnSave">保存设置</button></div>
-      <p>复习节点：每个词从自己的导入日（学习日）起 +1、+2、+4、+7、+15、+30 天，共 6 次，各批互不影响；分批导入可以让每天的待复习量更平稳。默认方向是看中文说西语，翻面前先出声说出西语，在复习页顶部可切回看西语认词义。选“说对了”进入下一节点；“想起但卡壳”和“完全没想起”不推进节点，排到今天队尾重新打卡，直到标“说对了”才放行；当天没打完的词留到次日队尾继续。</p>
+      <p>复习节点：每个词从自己的导入日（学习日）起 +1、+2、+4、+7、+15、+30 天，共 6 次，各批互不影响；分批导入可以让每天的待复习量更平稳。默认方向是看中文说西语，翻面前先出声说出西语，在复习页顶部可切回看西语认词义。选“说对了”进入下一节点；“想起但卡壳”和“完全没想起”不推进节点，隔几个别的词后再次出现，直到标“说对了”才放行；当天没打完的词留到次日继续。</p>
     </div>
     <!-- SECTION: progress-io 进度备份与迁移 -->
     <div class="set">
@@ -267,6 +267,7 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
 <script>
 /*PURE-START*/
 var INTERVALS = [1,2,4,7,15,30];
+var RETRY_GAP = 3; // 不熟的词隔几个其他词后再出现（参考墨墨背单词）
 
 function pad(n){ return n<10 ? '0'+n : ''+n; }
 function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -420,7 +421,7 @@ var WORDS = [
 var RULES = [
   ['艾宾浩斯复习节点','学习日记为第 0 天，之后依次在第 1、2、4、7、15、30 天各复习一次，共 6 次。走完第 30 天那次即标记为已掌握。'],
   ['批次与起算日','每个词所属批次由它的导入日期决定，六个复习日全部从该词的导入日起算，不与其它批次混排。本表：第 1 批 12-12 导入，第 2 批 12-13 导入。'],
-  ['动态调整','判定「说对了」推进到下一节点；「想起但卡壳」和「完全没想起」不推进节点，当天排到队尾重新打卡，直到标「说对了」为止；当天没打完的词留到次日队尾继续。'],
+  ['动态调整','判定「说对了」推进到下一节点；「想起但卡壳」和「完全没想起」不推进节点，当天隔几个别的词后再次出现，直到标「说对了」为止；当天没打完的词留到次日继续。'],
   ['复习方向','默认看中文说西语（正向回忆，先出声说出西语再翻面对答案），可切回看西语认词义。正向方向单独统计成功率。'],
   ['本次新增内容','第 2 批来自 4-3、4-4 词汇表的高亮词，以及 4-1 对话、4-2 课文里出现的新词；例句优先采用课文原句，词汇表里没有课文句的词用日常简单句补。'],
   ['待核对项','4-1 那页照片是竖拍且有手写笔记遮挡，个别词形的例句用词与教材原句可能有出入；例句列以课文原句为准的那几行可直接对照课本复核。'],
@@ -435,7 +436,8 @@ var DEF = {
   log: {},            // 'YYYY-MM-DD' -> count
   quiz: {answered:0, right:0},
   miss: {},
-  retry: [],          // 今天待重新打卡的词，队尾循环直到认识
+  retry: [],          // 今天待重新打卡的词，直到认识
+  retryGap: {},       // 每个重打词还要等几个其他词才再次出现
   dir: 'zh2es',           // zh2es=看中文说西语（默认），es2zh=看西语认词义
   dirStat: {answered:0, right:0},  // 仅统计 中→西 方向
   newBatch: '',                    // 新词默认导入日，空 = 今天
@@ -454,6 +456,7 @@ function load(){
     if(!o.quiz) o.quiz = {answered:0,right:0};
     if(!o.miss) o.miss = {};
     if(!Array.isArray(o.retry)) o.retry = [];
+    if(!o.retryGap || typeof o.retryGap !== 'object') o.retryGap = {};
     if(!o.dirStat) o.dirStat = {answered:0, right:0};
     if(o.dir !== 'zh2es' && o.dir !== 'es2zh') o.dir = 'zh2es';
     if(typeof o.newBatch !== 'string') o.newBatch = '';
@@ -475,6 +478,7 @@ function migrateHolds(){
     if(w && w.hold && w.due && w.due > t){
       w.due = t; changed = true;
       if(st.retry.indexOf(k) < 0) st.retry.push(k);
+      st.retryGap[k] = 0;
     }
   }
   if(changed) save();
@@ -524,12 +528,15 @@ function dueList(){
     else if(d < t) late.push(e);
     else out.push(e);
   }
-  var tail = [];
+  var base = fresh.concat(late, out);
+  var ready = [];
   for(var r=0;r<st.retry.length;r++){
     var re = st.retry[r], rs = st.words[re];
-    if(rs && rs.stage <= INTERVALS.length) tail.push(re);
+    if(!rs || rs.stage > INTERVALS.length) continue;
+    // 没有其他词可穿插时直接重打；否则等间隔计数归零再出现
+    if(!base.length || (st.retryGap[re]||0) <= 0) ready.push(re);
   }
-  return fresh.concat(late, out, tail);
+  return ready.concat(base);
 }
 function newCountToday(){
   var n = 0, t = today();
@@ -745,11 +752,17 @@ function answer(level){
   s.stage = r.stage;
   if(r.hold){ s.due = r.due; s.hold = true;
     if(st.retry.indexOf(cur.es) < 0) st.retry.push(cur.es);
+    st.retryGap[cur.es] = RETRY_GAP;
   }
   else{
     if(s.stage > INTERVALS.length){ s.hold = false; s.due = null; }
     else{ s.hold = false; s.due = dueDateOf(learnedOf(cur.es), s.stage); }
     var ri = st.retry.indexOf(cur.es); if(ri >= 0) st.retry.splice(ri, 1);
+    delete st.retryGap[cur.es];
+  }
+  for(var gi=0;gi<st.retry.length;gi++){
+    var ge = st.retry[gi];
+    if(ge !== cur.es && st.retryGap[ge] > 0) st.retryGap[ge]--;
   }
   if(st.dir === 'zh2es'){
     st.dirStat.answered++;
@@ -757,7 +770,7 @@ function answer(level){
   }
   markLog(); save(); renderTop();
   toast(level===2 ? (st.dir==='zh2es' ? '说对了，进入下一节点' : '进入下一节点')
-                  : (level===1 ? '排到今天队尾，稍后再来一次' : '没关系，今天队尾再见一次'));
+                  : (level===1 ? '先过几个别的词，稍后再来一次' : '没关系，过几个词后再来一次'));
   renderStudy();
 }
 
@@ -1003,6 +1016,7 @@ function removeWord(es){
   delete st.words[es];
   if(st.miss) delete st.miss[es];
   var rri = st.retry.indexOf(es); if(rri >= 0) st.retry.splice(rri, 1);
+  delete st.retryGap[es];
   if(cur && cur.es === es) cur = null;
   save(); renderTop(); renderBook(); renderStudy();
   toast('已移除 ' + es);
@@ -1044,7 +1058,7 @@ function renderBook(){
       var missTxt = (st.miss && st.miss[w.es]) ? ' &nbsp;|&nbsp; 测验易错 '+st.miss[w.es]+' 次' : '';
       var nextTxt;
       if(s.stage > INTERVALS.length) nextTxt = '已掌握';
-      else if(s.hold) nextTxt = (s.due === today() ? '今天队尾重新打卡，直到认识' : '下次复习：'+s.due);
+      else if(s.hold) nextTxt = (s.due === today() ? '今天稍后重新打卡，直到认识' : '下次复习：'+s.due);
       else nextTxt = '下次复习：'+dueDateOf(learnedOf(w.es), s.stage);
       var dirTxt = (st.dir === 'zh2es') ? '看中文说西语' : '看西语认词义';
       h += '<div class="item"><div class="l1"><span class="w">'+esc(w.zh)+'</span><span class="es2">'+esc(w.es)+'</span></div>'+
@@ -1133,6 +1147,8 @@ function importProgress(){
   if(typeof st.newBatch !== 'string') st.newBatch = '';
   if(typeof st.mute !== 'boolean') st.mute = false;
   if(typeof st.todayOverride !== 'string') st.todayOverride = '';
+  if(!Array.isArray(st.retry)) st.retry = [];
+  if(!st.retryGap || typeof st.retryGap !== 'object') st.retryGap = {};
   var ex = pack.extraWords || [];
   for(var i=0;i<ex.length;i++){
     var w = ex[i];
