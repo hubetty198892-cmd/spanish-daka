@@ -467,6 +467,18 @@ function load(){
   }catch(e){ return JSON.parse(JSON.stringify(DEF)); }
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+// 一次性迁移：旧机制把卡壳/没想起的词排到了明天，统一拉回今天队尾重打
+function migrateHolds(){
+  var t = today(), changed = false;
+  for(var k in st.words){
+    var w = st.words[k];
+    if(w && w.hold && w.due && w.due > t){
+      w.due = t; changed = true;
+      if(st.retry.indexOf(k) < 0) st.retry.push(k);
+    }
+  }
+  if(changed) save();
+}
 function today(){ return st.todayOverride || todayReal(); }
 function ensure(){
   for(var i=0;i<WORDS.length;i++){
@@ -1352,7 +1364,7 @@ function bindNav(){
   }
 }
 
-ensure(); bindNav(); bindSet(); renderDirSeg(); renderTop(); renderSoundBtn(); renderStudy(); renderBook(); renderSet();
+migrateHolds(); ensure(); bindNav(); bindSet(); renderDirSeg(); renderTop(); renderSoundBtn(); renderStudy(); renderBook(); renderSet();
 </script>
 </body>
 </html>
