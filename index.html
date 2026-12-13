@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>西语单词艾宾浩斯复习本</title>
+<style>
+:root{
+  --blue:#2f6fed; --blue-soft:#eaf1ff; --ink:#1a1d23; --ink2:#6b7280; --ink3:#9aa1ac;
+  --line:#eceef2; --bg:#f6f7f9; --ok:#22a06b; --mid:#e8912a; --bad:#e15a5a; --card:#ffffff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.6;
+  padding-bottom:76px; min-height:100vh;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(246,247,249,.92);backdrop-filter:blur(8px);padding:14px 0 8px}
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:17px;margin:0;font-weight:600}
+.topbar .sub{font-size:12px;color:var(--ink3)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);width:0;border-radius:2px;transition:width .25s}
+.statline{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin-top:8px}
+.statline b{color:var(--ink);font-weight:600}
+section{display:none}
+section.on{display:block}
+.hint{font-size:13px;color:var(--ink2);margin:14px 2px 0}
+/* 卡片 */
+.card{
+  background:var(--card);border-radius:18px;padding:26px 22px;margin-top:16px;
+  box-shadow:0 2px 14px rgba(20,30,60,.06);min-height:300px;display:flex;flex-direction:column;
+}
+.card .pos{font-size:12px;color:var(--blue);background:var(--blue-soft);padding:3px 9px;border-radius:20px;align-self:flex-start}
+.word{font-size:36px;font-weight:700;margin:16px 0 2px;letter-spacing:.2px;word-break:break-word}
+.zh{font-size:19px;color:var(--ink);margin-top:10px}
+.ex{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);font-size:16px}
+.ex .en{color:var(--ink)}
+.ex .cn{color:var(--ink2);font-size:14px;margin-top:6px}
+.blank{display:inline-block;min-width:96px;border-bottom:2px solid var(--blue);text-align:center;color:var(--blue);font-weight:600}
+.flipTip{text-align:center;color:var(--ink3);font-size:13px;margin-top:auto;padding-top:18px}
+.speak{border:0;background:var(--blue-soft);color:var(--blue);font-size:13px;padding:6px 12px;border-radius:20px;margin-top:14px;align-self:flex-start}
+/* 按钮 */
+.btns{display:flex;gap:12px;margin-top:16px}
+.btn{flex:1;border:0;border-radius:14px;padding:15px 0;font-size:16px;font-weight:600;background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(20,30,60,.06);cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.ghost{color:var(--blue);background:var(--blue-soft);box-shadow:none}
+.btn.ok{color:#fff;background:var(--ok)}
+.btn.mid{color:#fff;background:var(--mid)}
+.btn.bad{color:#fff;background:var(--bad)}
+.btn.primary{color:#fff;background:var(--blue)}
+.btn:disabled{opacity:.45}
+/* 完成页 */
+.done{background:var(--card);border-radius:18px;padding:30px 22px;margin-top:16px;text-align:center;box-shadow:0 2px 14px rgba(20,30,60,.06)}
+.done .big{font-size:22px;font-weight:700}
+.done .num{font-size:44px;font-weight:800;color:var(--blue);margin:6px 0}
+.done p{color:var(--ink2);font-size:14px;margin:6px 0 0}
+/* 选项 */
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:17px;cursor:pointer;color:var(--ink)}
+.opt.right{border-color:var(--ok);background:#f0faf5;color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);background:#fdf2f2;color:var(--bad)}
+.opt small{display:block;color:var(--ink3);font-size:12px}
+/* 输入 */
+input[type=text],input[type=date]{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font-size:17px;color:var(--ink);outline:none}
+input[type=text]:focus{border-color:var(--blue)}
+.row{display:flex;gap:10px;margin-top:12px}
+.judge{font-size:14px;margin-top:10px;min-height:22px}
+.judge.good{color:var(--ok)}
+.judge.no{color:var(--bad)}
+.seg{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.seg button{flex:1;min-width:100px;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:11px;padding:10px 0;font-size:14px;cursor:pointer}
+.seg button.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft);font-weight:600}
+/* 词本 */
+.item{background:#fff;border-radius:14px;padding:14px 16px;margin-top:10px;box-shadow:0 1px 6px rgba(20,30,60,.05)}
+.item .l1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.item .w{font-size:19px;font-weight:600}
+.item .z{font-size:13px;color:var(--ink2)}
+.dots{display:flex;gap:5px;margin-top:9px}
+.dots i{width:20px;height:5px;border-radius:3px;background:var(--line)}
+.dots i.f{background:var(--blue)}
+.dots i.c{background:var(--ok)}
+.item .next{font-size:12px;color:var(--ink3);margin-top:7px}
+/* 统计 */
+.grid{display:flex;gap:10px;margin-top:16px}
+.kv{flex:1;background:#fff;border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 1px 6px rgba(20,30,60,.05)}
+.kv b{display:block;font-size:24px;font-weight:800;color:var(--blue)}
+.kv span{font-size:12px;color:var(--ink2)}
+.set{background:#fff;border-radius:14px;padding:16px;margin-top:12px;box-shadow:0 1px 6px rgba(20,30,60,.05)}
+.set label{font-size:13px;color:var(--ink2);display:block;margin-bottom:6px}
+.set p{font-size:12px;color:var(--ink3);margin:10px 0 0}
+/* tabbar */
+nav.tab{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav.tab button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:12px;color:var(--ink3);cursor:pointer}
+nav.tab button.on{color:var(--blue);font-weight:600}
+nav.tab button span{display:block;font-size:19px;line-height:1.2}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(26,29,35,.92);color:#fff;font-size:14px;padding:9px 16px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;z-index:40}
+.toast.on{opacity:1}
+.snd{border:1px solid var(--line);background:#fff;color:var(--blue);font-size:12px;padding:5px 10px;border-radius:20px;cursor:pointer;line-height:1.4}
+.snd.off{color:var(--ink3);background:#f2f3f5}
+
+/* 方向切换与正面大字 */
+.dirseg{display:flex;gap:8px;margin-top:14px}
+.dirseg button{flex:1;border:1px solid var(--line);background:#fff;color:var(--ink2);border-radius:11px;padding:10px 0;font-size:14px;cursor:pointer}
+.dirseg button.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft);font-weight:600}
+.cword{font-size:27px;font-weight:700;margin:16px 0 2px;line-height:1.4;word-break:break-word}
+.asktip{font-size:13px;color:var(--ink3);margin-top:8px}
+.reveal{border:1px dashed var(--blue);background:var(--blue-soft);border-radius:12px;padding:12px 14px;margin-top:16px}
+.reveal .rw{font-size:26px;font-weight:800;color:var(--blue);word-break:break-word}
+.reveal .rp{font-size:12px;color:var(--ink2);margin-top:4px}
+.item .l1 .es2{font-size:15px;color:var(--blue);font-weight:600;text-align:right}
+/* 批次与导入 */
+.bhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;padding:0 2px;gap:10px}
+.bhead .bt{font-size:14px;font-weight:600}
+.bhead .bs{font-size:12px;color:var(--ink3);text-align:right}
+.tag{display:inline-block;font-size:11px;color:var(--blue);background:var(--blue-soft);border-radius:20px;padding:2px 9px}
+.tag.new{color:var(--ok);background:#f0faf5}
+.import{background:#fff;border-radius:16px;padding:18px 16px;margin-top:16px;box-shadow:0 2px 12px rgba(20,30,60,.06)}
+.import .ttl{font-size:15px;font-weight:600}
+.import label{font-size:13px;color:var(--ink2);display:block;margin:14px 0 6px}
+.import input[type=text]{margin-top:8px}
+.import input[type=text]:first-of-type{margin-top:0}
+textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:var(--ink);outline:none;font-family:inherit;resize:vertical;min-height:104px;margin-top:6px}
+textarea:focus{border-color:var(--blue)}
+.item .rm{border:0;background:none;color:var(--ink3);font-size:12px;padding:0;margin-top:8px;cursor:pointer;text-decoration:underline}
+.batchtip{font-size:12px;color:var(--ink3);margin-top:10px;line-height:1.7}
+
+/* 台账表格 */
+.twrap{margin-top:14px}
+.tbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.tbar button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);
+  border-radius:999px;padding:8px 12px;font-size:13px}
+.tbar button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:12px;background:var(--card)}
+table.tbl{border-collapse:collapse;font-size:13px;width:100%}
+table.tbl th{background:#2f6fed;color:#fff;font-weight:600;padding:9px 8px;text-align:left;
+  white-space:nowrap;position:sticky;top:0;font-size:12px}
+table.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+table.tbl tr:nth-child(even) td{background:#fafbfc}
+table.tbl td.w{font-weight:600;white-space:nowrap}
+table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
+.pips{white-space:nowrap}
+.pip{display:inline-block;width:15px;height:6px;border-radius:3px;background:#dfe3e9;margin-right:3px}
+.pip.on{background:var(--blue)}
+.pip.now{background:var(--mid)}
+.tagok{color:var(--ok);font-weight:600}
+.taggo{color:var(--blue);font-weight:600}
+.tagnew{color:var(--ink3)}
+.sub{margin:20px 0 8px;font-weight:600;font-size:15px}
+.note{font-size:12px;color:var(--ink3);line-height:1.8;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <h1 id="topTitle">今日复习</h1>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button id="sndBtn" class="snd" onclick="toggleSound()">发音 开</button>
+        <div class="sub" id="topDate">--</div>
+      </div>
+    </div>
+    <div class="bar"><i id="topBar"></i></div>
+    <div class="statline">
+      <div>今日待复习 <b id="sDue">0</b></div>
+      <div>其中新词 <b id="sNew">0</b></div>
+      <div>已完成 <b id="sDone">0</b></div>
+      <div>打卡 <b id="sStreak">0</b> 天</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 学习 -->
+  <section id="v-study" class="on">
+    <div class="dirseg" id="dirSeg"></div>
+    <div id="studyArea"></div>
+  </section>
+
+  <!-- 测试 -->
+  <section id="v-quiz">
+    <div id="quizArea"></div>
+  </section>
+
+  <!-- 词本 -->
+  <section id="v-book">
+    <div class="hint">词本按导入日期分成若干批：每个词的学习日就是它的导入日，各批独立按 +1、+2、+4、+7、+15、+30 天排期，互不影响。蓝色小条是已通过的节点。</div>
+    <div id="bookArea"></div>
+  </section>
+
+  <!-- 打卡台账 -->
+  <section id="v-sheet">
+    <div class="hint">这张表就是原来那份 Excel 台账，内容与它一一对应，并且是活的：你在复习页每翻一张卡，这里的节点、状态和每日打卡都会跟着更新。表宽可按左右滑动查看，下面两个按钮可把当前进度导出成 CSV，用 Excel 打开即可继续加工。</div>
+    <div class="seg" id="sheetSeg"></div>
+    <div id="sheetArea"></div>
+  </section>
+
+  <!-- 统计与设置 -->
+  <section id="v-set">
+    <div class="grid">
+      <div class="kv"><b id="k1">0</b><span>累计复习</span></div>
+      <div class="kv"><b id="k2">0</b><span>已掌握</span></div>
+      <div class="kv"><b id="k3">0%</b><span>整体进度</span></div>
+    </div>
+    <div class="grid">
+      <div class="kv"><b id="k4">0</b><span>测验题数</span></div>
+      <div class="kv"><b id="k5">0%</b><span>测验正确率</span></div>
+      <div class="kv"><b id="k7">0%</b><span>正向回忆成功率</span></div>
+    </div>
+    <div class="grid">
+      <div class="kv"><b id="kB1">0</b><span>词总数</span></div>
+      <div class="kv"><b id="kB2">0</b><span>导入批次</span></div>
+      <div class="kv"><b id="kB3">0</b><span>今日新词</span></div>
+    </div>
+    <div class="grid">
+      <div class="kv"><b id="k6" style="font-size:16px;line-height:32px">-</b><span>最近打卡</span></div>
+      <div class="kv"><b id="k8" style="font-size:16px;line-height:32px">中→西</b><span>当前复习方向</span></div>
+      <div class="kv"><b id="k9">0</b><span>正向练习次数</span></div>
+    </div>
+    <div class="set">
+      <label>新词默认导入日（之后导入的词从这天开始排期，留空则按当天）</label>
+      <input type="date" id="inStart">
+      <label style="margin-top:14px">今天日期（一般不用改，除非你想预览未来某天）</label>
+      <input type="date" id="inToday">
+      <div class="btns"><button class="btn ghost" id="btnSave">保存设置</button></div>
+      <p>复习节点：每个词从自己的导入日（学习日）起 +1、+2、+4、+7、+15、+30 天，共 6 次，各批互不影响；分批导入可以让每天的待复习量更平稳。默认方向是看中文说西语，翻面前先出声说出西语，在复习页顶部可切回看西语认词义。选“说对了”进入下一节点，“想起但卡壳”明天再见，“完全没想起”退回上一节点并提前到明天。</p>
+    </div>
+    <!-- SECTION: progress-io 进度备份与迁移 -->
+    <div class="set">
+      <label>进度备份与迁移（换新版文件时用）</label>
+      <p style="margin-top:0">每天把教材词汇拍照发给助手，收到新版文件后：先在旧版点「导出进度」复制备份文本，再在新版粘贴到下面文本框、点「恢复进度」，打卡天数和复习排期原样接上。若新旧文件在同一浏览器同一位置打开，进度通常会自动保留，此功能是双保险。</p>
+      <div class="btns"><button class="btn ghost" id="btnExport">导出进度</button><button class="btn primary" id="btnImport">恢复进度</button></div>
+      <textarea id="ioData" placeholder="点「导出进度」生成备份文本；恢复时把备份文本粘贴到这里，再点「恢复进度」"></textarea>
+      <p id="libInfo">-</p>
+    </div>
+    <div class="set">
+      <label>数据</label>
+      <p style="margin-top:0">进度保存在这台设备的浏览器里，不联网、不上传。换手机或清浏览器数据前，请先用上面的「导出进度」备份。</p>
+      <div class="btns"><button class="btn" id="btnReset">重置全部进度</button></div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="tab">
+  <button data-v="study" class="on"><span>&#9670;</span>复习</button>
+  <button data-v="quiz"><span>&#9635;</span>测试</button>
+  <button data-v="book"><span>&#9636;</span>词本</button>
+  <button data-v="sheet"><span>&#9638;</span>台账</button>
+  <button data-v="set"><span>&#9881;</span>统计</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/*PURE-START*/
+var INTERVALS = [1,2,4,7,15,30];
+
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayReal(){ return fmt(new Date()); }
+function parse(s){ var p = String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
+function addDays(s,n){ var d = parse(s); d.setDate(d.getDate()+n); return fmt(d); }
+function diffDays(a,b){
+  return Math.round((parse(b).getTime()-parse(a).getTime())/86400000);
+}
+// stage: 0=新词待学, 1..6=艾宾浩斯第 n 次复习, 7=已掌握
+function dueDateOf(start, stage){
+  if(stage <= 0) return start;
+  if(stage > INTERVALS.length) return null;
+  return addDays(start, INTERVALS[stage-1]);
+}
+// 返回新的 {stage, due}；today 用于忘记/模糊时提前
+function applyAnswer(stage, right, today){
+  if(right === 2){ // 认识
+    var ns = stage + 1;
+    if(ns > INTERVALS.length) return { stage: ns, due: null };
+    return { stage: ns, due: null }; // due 由调用方按 start 重算
+  }
+  if(right === 1){ // 模糊：保持节点，明天再来
+    return { stage: stage, due: addDays(today, 1), hold: true };
+  }
+  // 忘记：退回上一节点，明天再来
+  var back = stage - 1 < 0 ? 0 : stage - 1;
+  return { stage: back, due: addDays(today, 1), hold: true };
+}
+function norm(s){
+  return String(s||'').trim().toLowerCase()
+    .replace(/[\u00e1\u00e0\u00e4\u00e2]/g,'a').replace(/[\u00e9\u00e8\u00eb\u00ea]/g,'e')
+    .replace(/[\u00ed\u00ec\u00ef\u00ee]/g,'i').replace(/[\u00f3\u00f2\u00f6\u00f4]/g,'o')
+    .replace(/[\u00fa\u00f9\u00fc\u00fb]/g,'u').replace(/\u00f1/g,'n')
+    .replace(/[.,\u00a1\u00bf\u00bf\u00bf?!\s]/g,'');
+}
+function stripAccents(x){
+  return String(x||'').toLowerCase()
+    .replace(/[\u00e1\u00e0\u00e4\u00e2]/g,'a').replace(/[\u00e9\u00e8\u00eb\u00ea]/g,'e')
+    .replace(/[\u00ed\u00ec\u00ef\u00ee]/g,'i').replace(/[\u00f3\u00f2\u00f6\u00f4]/g,'o')
+    .replace(/[\u00fa\u00f9\u00fc\u00fb]/g,'u').replace(/\u00f1/g,'n');
+}
+// 整句翻译判分：按关键词命中比例给分，词序不限、忽略重音与标点
+function sentScore(ans, key){
+  var a = wordList(ans), b = wordList(key), used = {}, hit = 0;
+  for(var i=0;i<b.length;i++){ used[b[i]] = (used[b[i]]||0)+1; }
+  for(var j=0;j<a.length;j++){
+    var t = a[j];
+    if(used[t] && used[t] > 0){ hit++; used[t]--; }
+  }
+  var total = b.length;
+  return { hit: hit, total: total, ratio: total ? hit/total : 0 };
+}
+function wordList(x){
+  return stripAccents(x).replace(/[.,\u00a1\u00bf?!;:\"]/g,' ').split(/\s+/).filter(function(v){ return v.length; });
+}
+/*PURE-END*/
+
+var WORDS = [
+ {es:'persona',pos:'s. f.',zh:'人',ck:'persona',ex:'Todas las personas tienen un documento de identidad.',exZh:'所有人都有一张身份证件。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'individuo',pos:'s. m.',zh:'个体，个人',ck:'individuo',ex:'Todas las personas son individuos o particulares.',exZh:'每个人都是独立的个体。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'particular',pos:'adj. / s.',zh:'个人的，私人的；个人',ck:'particular',ex:'Todas las personas son individuos o particulares.',exZh:'每个人都是独立的个体。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'identidad',pos:'s. f.',zh:'身份',ck:'identidad',ex:'La identidad es importante en un documento.',exZh:'身份在证件上很重要。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'dirección',pos:'s. f.',zh:'地址',ck:'dirección',ex:'En el documento puede figurar la dirección.',exZh:'证件上可能登记着地址。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'siguiente',pos:'adj.',zh:'下面的，接下来的',ck:'siguiente',ex:'En el documento figuran los siguientes datos.',exZh:'证件上登记着下面这些资料。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'dato',pos:'s. m.',zh:'资料，数据',ck:'dato',ex:'El documento tiene varios datos personales.',exZh:'这份证件有多项个人资料。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'apellido',pos:'s. m.',zh:'姓，姓氏',ck:'apellido',ex:'En el pasaporte, el apellido es SALINAS BELTRÁN.',exZh:'护照上的姓氏是 SALINAS BELTRÁN。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'fecha de nacimiento',pos:'loc.',zh:'出生日期',ck:'fecha de nacimiento',ex:'Su fecha de nacimiento es el 13-07-1957.',exZh:'她的出生日期是 1957 年 7 月 13 日。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'sexo',pos:'s. m.',zh:'性别',ck:'sexo',ex:'El sexo de las personas puede ser femenino o masculino.',exZh:'人的性别可以是女性或男性。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'edad',pos:'s. f.',zh:'年龄',ck:'edad',ex:'La edad depende de la fecha de nacimiento.',exZh:'年龄取决于出生日期。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'pesar',pos:'v.',zh:'重，重达；称重',ck:'pesar',ex:'Hay personas que pesan más que otras.',exZh:'有些人比其他人重。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'medir',pos:'v.',zh:'量（身高），测量',ck:'medir',ex:'El señor García mide 1,85 m.',exZh:'加西亚先生身高 1.85 米。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'altura',pos:'s. f.',zh:'身高，高度',ck:'altura',ex:'Su altura es de 1,85 m.',exZh:'他的身高是 1.85 米。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'peso',pos:'s. m.',zh:'体重，重量',ck:'peso',ex:'Su peso es de 80 kg.',exZh:'他的体重是 80 公斤。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'femenino',pos:'adj.',zh:'女性的，雌性的',ck:'femenino',ex:'El sexo puede ser femenino.',exZh:'性别可以是女性。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'masculino',pos:'adj.',zh:'男性的，雄性的',ck:'masculino',ex:'El sexo puede ser masculino.',exZh:'性别可以是男性。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'origen',pos:'s. m.',zh:'出身，来源',ck:'origen',ex:'Una parte importante de la identidad es su origen.',exZh:'身份中很重要的一部分是出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'provenir',pos:'v.',zh:'来自，来源于',ck:'provenir',ex:'El origen es el lugar del cual provienen las personas.',exZh:'出身就是人们来自的地方。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'extranjero',pos:'adj. / s.',zh:'外国的；外国人',ck:'extranjero',ex:'Las personas que no provienen del país son extranjeras.',exZh:'不是来自本国的人是外国人。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'europeo',pos:'adj.',zh:'欧洲的，欧洲人',ck:'europeo',ex:'Todas estas personas son de origen europeo.',exZh:'这些人都是欧洲出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'español',pos:'adj.',zh:'西班牙的，西班牙人',ck:'español',ex:'Hay personas de origen español.',exZh:'有些人是西班牙出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'inglés',pos:'adj.',zh:'英国的，英国人',ck:'inglés',ex:'Hay personas de origen inglés.',exZh:'有些人是英国出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'francés',pos:'adj.',zh:'法国的，法国人',ck:'francés',ex:'Hay personas de origen francés.',exZh:'有些人是法国出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'italiano',pos:'adj.',zh:'意大利的，意大利人',ck:'italiano',ex:'Hay personas de origen italiano.',exZh:'有些人是意大利出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'alemán',pos:'adj.',zh:'德国的，德国人',ck:'alemán',ex:'Hay personas de origen alemán.',exZh:'有些人是德国出身。',sd:'2026-12-12',src:'已有词本（第1批导入）'},
+ {es:'casualidad',pos:'f.',zh:'偶然性；巧合',ck:'casualidad',ex:'¡Qué casualidad!',exZh:'真巧！',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'alegría',pos:'f.',zh:'欢乐，欣喜',ck:'alegría',ex:'¡Qué alegría de volver a verte!',exZh:'真高兴又见到你！',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'volver a + inf.',pos:'loc.v.',zh:'再一次，重新',ck:'volver a + inf.',ex:'Voy a volver a leer esta lección.',exZh:'我要把这一课再读一遍。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'venir',pos:'intr.',zh:'来',ck:'venir',ex:'Vengo de España.',exZh:'我来自西班牙。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'verano',pos:'m.',zh:'夏天',ck:'verano',ex:'España organiza cursos de verano.',exZh:'西班牙组织暑期课程。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'organizar',pos:'tr.',zh:'组织',ck:'organiza',ex:'España organiza estos cursos todos los años.',exZh:'西班牙每年都组织这些课程。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'llevar + 时间 + 地点',pos:'loc.v.',zh:'呆在……地方……时间',ck:'llevar + 时间 + 地点',ex:'Llevo un año y medio en una universidad del país.',exZh:'我在这个国家的大学呆了一年半。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'doctorado',pos:'m.',zh:'博士学位',ck:'doctorado',ex:'Estoy en un curso de doctorado.',exZh:'我在读一个博士课程。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'en realidad',pos:'loc.adv.',zh:'实际上',ck:'en realidad',ex:'En realidad no hay mucho que decir.',exZh:'其实没什么好说的。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'haber',pos:'v.imp.',zh:'有',ck:'haber',ex:'Hay muchas personas en el comedor.',exZh:'食堂里有很多人。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'decir',pos:'tr.',zh:'说',ck:'decir',ex:'No tengo nada que decir.',exZh:'我没什么可说的。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'lo mismo',pos:'loc.pron.',zh:'同样的事情',ck:'lo mismo',ex:'Todos los días hago lo mismo.',exZh:'每天我都做同样的事。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'en punto',pos:'loc.adv.',zh:'整点',ck:'en punto',ex:'Me levanto a las siete en punto.',exZh:'我七点整起床。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'comedor',pos:'m.',zh:'饭厅，食堂',ck:'comedor',ex:'Voy al comedor de estudiantes a tomar el desayuno.',exZh:'我去学生食堂吃早饭。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'comenzar',pos:'tr./intr.',zh:'开始',ck:'comenzar',ex:'Las clases no comienzan hasta las nueve.',exZh:'课要到九点才开始。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'repasar',pos:'tr.',zh:'复习',ck:'repasar',ex:'Repaso las lecciones estudiadas.',exZh:'我复习学过的功课。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'estudiado, da',pos:'p.p.',zh:'学过的',ck:'estudiado, da',ex:'Leo solo las lecciones estudiadas.',exZh:'我只读学过的功课。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'residencia',pos:'f.',zh:'公寓，宿舍',ck:'residencia',ex:'A las ocho y media salgo de la residencia.',exZh:'八点半我离开宿舍。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'facultad',pos:'f.',zh:'（院）系',ck:'facultad',ex:'Voy a la facultad en metro.',exZh:'我坐地铁去系里。',sd:'2026-12-13',src:'4-3 词汇表'},
+ {es:'apretado, da',pos:'adj.',zh:'挤压的；紧凑的',ck:'apretado, da',ex:'Tenemos un horario muy apretado.',exZh:'我们的作息安排非常紧。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'jornada',pos:'f.',zh:'工作日',ck:'jornada',ex:'Terminamos la jornada muy cansados.',exZh:'我们结束一天工作时很累。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'quedarse',pos:'prnl.',zh:'呆，留在',ck:'quedo',ex:'Me quedo en la biblioteca casi toda la tarde.',exZh:'我几乎整个下午都待在图书馆。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'casi',pos:'adv.',zh:'几乎',ck:'casi',ex:'Casi no tenemos tiempo para respirar.',exZh:'我们几乎没有时间喘气。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'universitario, ria',pos:'adj.',zh:'大学的',ck:'universitario, ria',ex:'Los estudiantes universitarios nos levantamos muy temprano.',exZh:'我们大学生起得很早。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'quedar',pos:'intr.',zh:'剩下，还有',ck:'queda',ex:'Si todavía nos queda tiempo, leemos algo.',exZh:'如果还有时间，我们就读点东西。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'cansado, da',pos:'adj.',zh:'累的，疲劳的',ck:'cansado, da',ex:'Por la noche estamos muy cansados.',exZh:'晚上我们非常累。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'respirar',pos:'tr./intr.',zh:'呼吸',ck:'respirar',ex:'Ya apenas tenemos tiempo para respirar.',exZh:'我们已经几乎没时间喘气了。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'deporte',pos:'m.',zh:'运动',ck:'deporte',ex:'Por la tarde hacemos algo de deporte.',exZh:'下午我们做些运动。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'acostarse',pos:'prnl.',zh:'上床睡觉',ck:'acostarse',ex:'Nos acostamos a las once.',exZh:'我们十一点上床睡觉。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'estudiantil',pos:'adj.',zh:'学生的',ck:'estudiantil',ex:'¿Estamos contentos con nuestra vida estudiantil?',exZh:'我们对我们的学生生活满意吗？',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'aunque',pos:'conj.',zh:'虽然',ck:'aunque',ex:'Aunque terminamos cansados, yo digo que sí.',exZh:'虽然结束时很累，我还是说好。',sd:'2026-12-13',src:'4-4 词汇表'},
+ {es:'levantarse',pos:'prnl.',zh:'起床',ck:'levantarse',ex:'Nos levantamos muy temprano.',exZh:'我们起得很早。',sd:'2026-12-13',src:'4-2 课文'},
+ {es:'bañarse',pos:'prnl.',zh:'洗澡',ck:'bañarnos',ex:'Después de bañarnos, leemos algo antes del desayuno.',exZh:'洗完澡后，早饭前我们读点东西。',sd:'2026-12-13',src:'4-2 课文'},
+ {es:'desayuno',pos:'m.',zh:'早餐',ck:'desayuno',ex:'Vamos al comedor a tomar el desayuno.',exZh:'我们去食堂吃早饭。',sd:'2026-12-13',src:'4-2 课文'},
+ {es:'descansar',pos:'intr.',zh:'休息',ck:'descansar',ex:'Después del almuerzo tenemos que descansar una hora.',exZh:'午饭后我们必须休息一小时。',sd:'2026-12-13',src:'4-2 课文'},
+ {es:'temprano',pos:'adv.',zh:'早',ck:'temprano',ex:'Nos levantamos muy temprano.',exZh:'我们起得很早。',sd:'2026-12-13',src:'4-2 课文'},
+ {es:'peinarse',pos:'prnl.',zh:'梳头',ck:'peino',ex:'Me cepillo los dientes y me peino.',exZh:'我刷牙、梳头。',sd:'2026-12-13',src:'4-1 对话'},
+ {es:'comer',pos:'intr.',zh:'吃，吃饭',ck:'comer',ex:'Como en el comedor del campus a las dos.',exZh:'我两点在校园食堂吃饭。',sd:'2026-12-13',src:'4-1 对话'}
+];
+var RULES = [
+  ['艾宾浩斯复习节点','学习日记为第 0 天，之后依次在第 1、2、4、7、15、30 天各复习一次，共 6 次。走完第 30 天那次即标记为已掌握。'],
+  ['批次与起算日','每个词所属批次由它的导入日期决定，六个复习日全部从该词的导入日起算，不与其它批次混排。本表：第 1 批 12-12 导入，第 2 批 12-13 导入。'],
+  ['动态调整','判定「说对了」推进到下一节点；「想起但卡壳」不推进，次日再来一次；「完全没想起」退回上一节点，次日再来一次。提前或推后后，以实际发生日重新起算后续间隔。'],
+  ['复习方向','默认看中文说西语（正向回忆，先出声说出西语再翻面对答案），可切回看西语认词义。正向方向单独统计成功率。'],
+  ['本次新增内容','第 2 批来自 4-3、4-4 词汇表的高亮词，以及 4-1 对话、4-2 课文里出现的新词；例句优先采用课文原句，词汇表里没有课文句的词用日常简单句补。'],
+  ['待核对项','4-1 那页照片是竖拍且有手写笔记遮挡，个别词形的例句用词与教材原句可能有出入；例句列以课文原句为准的那几行可直接对照课本复核。'],
+  ['每日更新流程','每天把教材词汇拍照发给助手，助手识别后按当天日期建成新批次并发回最新版文件。打开新版前，在旧版「统计」页用「导出进度」备份，到新版「恢复进度」，打卡与排期即可接上。']
+];
+var BASE_WORDS = WORDS.slice();
+var KEY = 'es_ebbinghaus_v1';
+var DEF = {
+  start: '2026-12-12',
+  todayOverride: '',
+  words: {},          // es -> {stage, due, hold, learned}
+  log: {},            // 'YYYY-MM-DD' -> count
+  quiz: {answered:0, right:0},
+  miss: {},
+  dir: 'zh2es',           // zh2es=看中文说西语（默认），es2zh=看西语认词义
+  dirStat: {answered:0, right:0},  // 仅统计 中→西 方向
+  newBatch: '',                    // 新词默认导入日，空 = 今天
+  mute: false                      // 发音静音开关，true=关闭自动朗读
+};
+var st = load();
+var cur = null;       // 当前学习卡
+var quiz = null;
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEF));
+    var o = JSON.parse(raw);
+    if(!o.words || !o.log) return JSON.parse(JSON.stringify(DEF));
+    if(!o.quiz) o.quiz = {answered:0,right:0};
+    if(!o.miss) o.miss = {};
+    if(!o.dirStat) o.dirStat = {answered:0, right:0};
+    if(o.dir !== 'zh2es' && o.dir !== 'es2zh') o.dir = 'zh2es';
+    if(typeof o.newBatch !== 'string') o.newBatch = '';
+    if(typeof o.mute !== 'boolean') o.mute = false;
+    for(var k in o.words){                 // 旧存档：把全局起始日补成每词自己的学习日
+      var w = o.words[k];
+      if(!w || typeof w !== 'object') continue;
+      if(!w.learned) w.learned = o.start || todayReal();
+    }
+    return o;
+  }catch(e){ return JSON.parse(JSON.stringify(DEF)); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function today(){ return st.todayOverride || todayReal(); }
+function ensure(){
+  for(var i=0;i<WORDS.length;i++){
+    var w = WORDS[i].es;
+    if(!st.words[w]) st.words[w] = { stage: 0, due: (WORDS[i].sd || defaultBatch()), hold: false, learned: (WORDS[i].sd || defaultBatch()) };
+    else if(!st.words[w].learned) st.words[w].learned = st.start || todayReal();
+  }
+}
+function defaultBatch(){ return st.newBatch || today(); }
+function learnedOf(es){
+  var s = st.words[es];
+  return (s && s.learned) ? s.learned : (st.start || todayReal());
+}
+function mdOf(d){ return String(d).slice(5).replace('-', '月') + '日'; }
+function batchTag(es){
+  var s = st.words[es];
+  if(!s) return '';
+  if(s.stage === 0) return '<span class="tag new">新词 · ' + mdOf(learnedOf(es)) + ' 导入</span>';
+  if(s.stage > INTERVALS.length) return '<span class="tag">已掌握</span>';
+  return '<span class="tag">第 ' + s.stage + ' 次复习 · ' + mdOf(learnedOf(es)) + ' 批</span>';
+}
+function batchGroups(){
+  var map = {}, keys = [];
+  for(var i=0;i<WORDS.length;i++){
+    var d = learnedOf(WORDS[i].es);
+    if(!map[d]){ map[d] = []; keys.push(d); }
+    map[d].push(WORDS[i].es);
+  }
+  keys.sort();
+  var out = [];
+  for(var k=0;k<keys.length;k++) out.push({ date: keys[k], list: map[keys[k]] });
+  return out;
+}
+function dueList(){
+  var t = today(), fresh = [], late = [], out = [];
+  for(var i=0;i<WORDS.length;i++){
+    var e = WORDS[i].es, s = st.words[e];
+    if(s.stage > INTERVALS.length) continue;
+    var d = s.hold ? s.due : dueDateOf(learnedOf(e), s.stage);
+    if(!d || diffDays(t, d) > 0) continue;
+    if(s.stage === 0) fresh.push(e);
+    else if(d < t) late.push(e);
+    else out.push(e);
+  }
+  return fresh.concat(late, out);
+}
+function newCountToday(){
+  var n = 0, t = today();
+  for(var i=0;i<WORDS.length;i++){
+    var e = WORDS[i].es, s = st.words[e];
+    if(s.stage === 0 && learnedOf(e) <= t) n++;
+  }
+  return n;
+}
+function masteredCount(){
+  var n = 0;
+  for(var i=0;i<WORDS.length;i++) if(st.words[WORDS[i].es].stage > INTERVALS.length) n++;
+  return n;
+}
+function progressPct(){
+  var t = 0, d = 0;
+  for(var i=0;i<WORDS.length;i++){
+    var s = st.words[WORDS[i].es].stage;
+    t += INTERVALS.length;
+    d += s > INTERVALS.length ? INTERVALS.length : s;
+  }
+  return Math.round(d/t*100);
+}
+// 打卡天数：有复习记录的自然日数量（艾宾浩斯本身有间隔日，不用“连续”口径）
+function streak(){
+  var n = 0;
+  for(var k in st.log){ if(st.log[k] > 0) n++; }
+  return n;
+}
+function lastActive(){
+  var arr = [];
+  for(var k in st.log){ if(st.log[k] > 0) arr.push(k); }
+  arr.sort();
+  return arr.length ? arr[arr.length-1] : '';
+}
+function markLog(){ var t = today(); st.log[t] = (st.log[t]||0)+1; }
+
+var _esVoice = null;
+function pickVoice(){
+  try{
+    var vs = speechSynthesis.getVoices();
+    for(var i=0;i<vs.length;i++){
+      var lg = (vs[i].lang||'').toLowerCase();
+      if(lg.indexOf('es')===0){ _esVoice = vs[i]; return; }
+    }
+  }catch(e){}
+}
+try{ if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } }catch(e){}
+function speak(text){
+  try{
+    if(st.mute){ return; }
+    if(!('speechSynthesis' in window)){ toast('这台设备不支持朗读'); return; }
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-ES'; u.rate = .8; u.pitch = 1;
+    if(_esVoice) u.voice = _esVoice;
+    speechSynthesis.speak(u);
+  }catch(e){ toast('这台设备不支持朗读'); }
+}
+// 翻面朗读：先单词，稍顿后读例句；合并成一条 utterance，避免 iOS 只读首段
+function speakCard(w){
+  if(!w) return;
+  var parts = [ w.es ];
+  if(w.ex) parts.push(w.ex);
+  speak(parts.join('.  '));
+}
+function renderSoundBtn(){
+  var b = document.getElementById('sndBtn');
+  if(!b) return;
+  if(st.mute){ b.textContent = '发音 关'; b.className = 'snd off'; }
+  else{ b.textContent = '发音 开'; b.className = 'snd'; }
+}
+function toggleSound(){
+  st.mute = !st.mute; save(); renderSoundBtn();
+  if(st.mute){ try{ speechSynthesis.cancel(); }catch(e){} toast('已关闭发音'); }
+  else{ toast('已开启发音'); speakCard(cur); }
+}
+function toast(m){
+  var t = document.getElementById('toast');
+  t.textContent = m; t.className = 'toast on';
+  setTimeout(function(){ t.className = 'toast'; }, 1400);
+}
+function shuffle(a){
+  var r = a.slice();
+  for(var i=r.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = r[i]; r[i]=r[j]; r[j]=t; }
+  return r;
+}
+function wordByEs(es){
+  for(var i=0;i<WORDS.length;i++) if(WORDS[i].es === es) return WORDS[i];
+  return WORDS[0];
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+/* ---------- 顶部 ---------- */
+function renderTop(){
+  var due = dueList();
+  var done = st.log[today()] || 0;
+  document.getElementById('topDate').textContent = today();
+  document.getElementById('sDue').textContent = due.length;
+  document.getElementById('sDone').textContent = done;
+  document.getElementById('sStreak').textContent = streak();
+  document.getElementById('sNew').textContent = newCountToday();
+  var grps = batchGroups();
+  document.getElementById('kB1').textContent = WORDS.length;
+  document.getElementById('kB2').textContent = grps.length;
+  document.getElementById('kB3').textContent = newCountToday();
+  var total = due.length + done;
+  document.getElementById('topBar').style.width = total ? (done/total*100)+'%' : '0%';
+  document.getElementById('k1').textContent = Object.keys(st.log).reduce(function(a,k){return a+st.log[k];},0);
+  document.getElementById('k2').textContent = masteredCount();
+  document.getElementById('k3').textContent = progressPct()+'%';
+  document.getElementById('k4').textContent = st.quiz.answered;
+  document.getElementById('k5').textContent = st.quiz.answered ? Math.round(st.quiz.right/st.quiz.answered*100)+'%' : '0%';
+  var da = st.dirStat.answered;
+  document.getElementById('k7').textContent = da ? Math.round(st.dirStat.right/da*100)+'%' : '0%';
+  document.getElementById('k9').textContent = da;
+  document.getElementById('k8').textContent = st.dir === 'zh2es' ? '中→西' : '西→中';
+  var la = lastActive();
+  document.getElementById('k6').textContent = la ? (la === today() ? '今天' : la.slice(5)) : '-';
+  renderLibInfo();
+}
+
+/* ---------- 复习方向 ---------- */
+function renderDirSeg(){
+  var el = document.getElementById('dirSeg');
+  if(!el) return;
+  el.innerHTML =
+    '<button class="' + (st.dir==='zh2es' ? 'on' : '') + '" onclick="setDir(\'zh2es\')">看中文说西语</button>' +
+    '<button class="' + (st.dir==='es2zh' ? 'on' : '') + '" onclick="setDir(\'es2zh\')">看西语认词义</button>';
+}
+function setDir(d){
+  st.dir = d; save(); renderDirSeg(); renderStudy(); renderTop();
+  toast(d === 'zh2es' ? '已切到：看中文说西语' : '已切到：看西语认词义');
+}
+
+/* ---------- 学习 ---------- */
+function pickNext(){
+  var due = dueList();
+  if(!due.length) return null;
+  return wordByEs(due[0]);
+}
+function exBlock(w, side){
+  if(side === 'zh' ){
+    if(!w.exZh) return '';
+    return '<div class="ex"><div class="cn">' + esc(w.exZh) + '</div></div>';
+  }
+  if(!w.ex) return '';
+  return '<div class="ex"><div class="en">' + esc(w.ex) + '</div>' +
+         (w.exZh ? '<div class="cn">' + esc(w.exZh) + '</div>' : '') + '</div>';
+}
+function renderStudy(){
+  var area = document.getElementById('studyArea');
+  cur = pickNext();
+  if(!cur){
+    area.innerHTML =
+      '<div class="done"><div class="big">今天的复习完成了</div><div class="num">'+(st.log[today()]||0)+'</div>'+
+      '<p>今日已复习卡片数，明天见。想再加练可以去做一轮测试。</p>'+
+      '<div class="btns"><button class="btn primary" onclick="go(\'quiz\')">去做测试</button></div></div>';
+    return;
+  }
+  var tag = '<div style="margin-bottom:2px">' + batchTag(cur.es) + '</div>';
+  var f, b, tip, bBad, bMid, bOk;
+  if(st.dir === 'zh2es'){
+    f = '<div class="pos">' + esc(cur.pos) + '</div>' +
+        '<div class="cword">' + esc(cur.zh) + '</div>' +
+        '<div class="asktip">先出声说出它的西语，再翻面对答案</div>' +
+        exBlock(cur, 'zh');
+    b = '<div class="reveal"><div class="rw">' + esc(cur.es) + '</div>' +
+        '<div class="rp">' + esc(cur.pos) + ' · ' + esc(cur.zh) + '</div></div>' +
+        exBlock(cur, 'es') +
+        '<button class="speak" onclick="event.stopPropagation();speak(cur.es)">朗读单词</button>' +
+        (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speak(cur.ex)">朗读例句</button>' : '');
+    tip = '点击卡片看西语';
+    bBad = '完全没想起'; bMid = '想起但卡壳'; bOk = '说对了';
+  } else {
+    f = '<div class="pos">' + esc(cur.pos) + '</div>' +
+        '<div class="cword">' + esc(cur.es) + '</div>' +
+        '<div class="asktip">先说出它的意思，再翻面对答案</div>';
+    b = '<div class="reveal"><div class="rw">' + esc(cur.zh) + '</div>' +
+        '<div class="rp">' + esc(cur.pos) + '</div></div>' +
+        exBlock(cur, 'es') +
+        (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speak(cur.ex)">朗读例句</button>' : '');
+    tip = '点击卡片看释义与例句';
+    bBad = '忘记'; bMid = '模糊'; bOk = '认识';
+  }
+  area.innerHTML =
+    '<div class="card" onclick="flip()">' +
+      tag +
+      '<div id="frontLine">' + f + '</div>' +
+      '<div id="backLine" style="display:none">' + b + '</div>' +
+      '<div class="flipTip" id="flipTip">' + tip + '</div>' +
+    '</div>' +
+    '<div class="btns" id="ansBtns" style="display:none">' +
+      '<button class="btn bad" onclick="answer(0)">' + bBad + '</button>' +
+      '<button class="btn mid" onclick="answer(1)">' + bMid + '</button>' +
+      '<button class="btn ok" onclick="answer(2)">' + bOk + '</button>' +
+    '</div>';
+}
+function flip(){
+  var f = document.getElementById('frontLine');
+  if(!f || f.style.display === 'none') return;
+  f.style.display = 'none';
+  document.getElementById('backLine').style.display = 'block';
+  document.getElementById('flipTip').textContent =
+    (st.dir === 'zh2es') ? '刚才说对了吗？在下面选一个' : '想起意思了吗？在下面选一个';
+  document.getElementById('ansBtns').style.display = 'flex';
+  speakCard(cur);
+}
+function answer(level){
+  if(!cur) return;
+  var s = st.words[cur.es];
+  var r = applyAnswer(s.stage, level, today());
+  s.stage = r.stage;
+  if(r.hold){ s.due = r.due; s.hold = true; }
+  else if(s.stage > INTERVALS.length){ s.hold = false; s.due = null; }
+  else{ s.hold = false; s.due = dueDateOf(learnedOf(cur.es), s.stage); }
+  if(st.dir === 'zh2es'){
+    st.dirStat.answered++;
+    if(level === 2) st.dirStat.right++;
+  }
+  markLog(); save(); renderTop();
+  toast(level===2 ? (st.dir==='zh2es' ? '说对了，进入下一节点' : '进入下一节点')
+                  : (level===1 ? '明天再见一次' : '回到上一节点'));
+  renderStudy();
+}
+
+/* ---------- 测试 ---------- */
+var QMODE = 'zh2es';
+function renderQuizMenu(){
+  document.getElementById('quizArea').innerHTML =
+    '<div class="hint">测试题目从你的词本里随机抽取，答错过的词会更容易被抽到。</div>'+
+    '<div class="seg" style="margin-top:14px">'+
+      '<button class="'+(QMODE==='zh2es'?'on':'')+'" onclick="setMode(\'zh2es\')">看中文选西语</button>'+
+      '<button class="'+(QMODE==='zh2w'?'on':'')+'" onclick="setMode(\'zh2w\')">看中文写西语</button>'+
+      '<button class="'+(QMODE==='es2zh'?'on':'')+'" onclick="setMode(\'es2zh\')">看西语选词义</button>'+
+      '<button class="'+(QMODE==='cloze'?'on':'')+'" onclick="setMode(\'cloze\')">例句填空</button>'+
+    '</div>'+
+    '<div class="card" style="min-height:200px;justify-content:center;text-align:center">'+
+      '<div class="zh" style="margin-top:0">每种模式 10 题</div>'+
+      '<p style="color:var(--ink2);font-size:14px">前两种是正向回忆（由中文推出西语），判分忽略大小写与重音；整句翻译按关键词命中率判分，命中八成算过。</p>'+
+      '<div class="btns"><button class="btn primary" onclick="startQuiz()">开始测试</button></div>'+
+    '</div>';
+}
+function setMode(m){ QMODE = m; renderQuizMenu(); }
+function quizPool(){
+  var due = dueList();
+  var need = (QMODE === 'cloze' || QMODE === 'zh2w');
+  var src = WORDS.filter(function(w){ return !need || (w.ex && w.ex.length); });
+  if(!src.length) src = WORDS;
+  var pool = shuffle(src.map(function(w){return w.es;}));
+  var head = pool.filter(function(e){ return due.indexOf(e) >= 0; });
+  var rest = pool.filter(function(e){ return due.indexOf(e) < 0; });
+  return head.concat(rest).slice(0,10);
+}
+function startQuiz(){
+  var list = quizPool();
+  if(!list.length){ toast('词本是空的'); return; }
+  quiz = { list: list, i: 0, right: 0, answered: false };
+  renderQuizQ();
+}
+function renderQuizQ(){
+  var w = wordByEs(quiz.list[quiz.i]);
+  var head = '<div class="hint">第 '+(quiz.i+1)+' / '+quiz.list.length+' 题 &nbsp;·&nbsp; 已答对 '+quiz.right+'</div>';
+  var body = '';
+  if(QMODE === 'zh2w'){
+    body =
+      '<div class="card">' +
+        '<div class="pos">看中文写西语 · 整句翻译</div>' +
+        '<div class="cword" style="font-size:22px;margin-top:14px">' + esc(w.exZh) + '</div>' +
+        '<div class="zh" style="font-size:13px;color:var(--ink3);margin-top:12px">要用到的词：' + esc(w.zh) + '（' + esc(w.pos) + '）</div>' +
+        '<div class="zh" style="font-size:13px;color:var(--ink3)">这句西语共 ' + wordList(w.ex).length + ' 个词，重音可以不写</div>' +
+        '<input type="text" id="qIn" placeholder="写出这句西语" autocapitalize="off" autocomplete="off" style="margin-top:14px">' +
+        '<div class="judge" id="qJudge"></div>' +
+      '</div>' +
+      '<div class="btns" id="qBtns"><button class="btn ghost" onclick="qReveal()">看答案</button>' +
+      '<button class="btn primary" id="qOk" onclick="qCheck()" disabled>判题</button></div>';
+  } else if(QMODE === 'cloze'){
+    var hasBlank = w.ex.indexOf(w.ck) >= 0;
+    var blanked = hasBlank ? w.ex.replace(w.ck, '<span class="blank">&nbsp;</span>') : esc(w.ex);
+    body =
+      '<div class="card">'+
+        '<div class="pos">例句填空 · '+esc(w.pos)+'</div>'+
+        '<div class="zh" style="margin-top:14px;font-size:14px;color:var(--ink2)">'+esc(w.exZh)+'</div>'+
+        '<div class="ex"><div class="en">'+blanked+'</div></div>'+
+        '<div class="zh" style="font-size:13px;color:var(--ink3);margin-top:18px">提示：'+esc(w.zh)+'，'+esc(w.pos)+'（重音可以不写）'+(hasBlank?'':' &nbsp;|&nbsp; 本句未出现该词原形，请按中文写出整句')+'</div>'+
+        '<input type="text" id="qIn" placeholder="输入西语形式" autocapitalize="off" autocomplete="off" style="margin-top:14px">'+
+        '<div class="judge" id="qJudge"></div>'+
+      '</div>'+
+      '<div class="btns" id="qBtns"><button class="btn ghost" onclick="qReveal()">看答案</button>'+
+      '<button class="btn primary" id="qOk" onclick="qCheck()" disabled>判题</button></div>';
+  } else {
+    var askEs = QMODE === 'zh2es';
+    var stem = askEs ? w.zh : w.es;
+    var sub = askEs ? w.pos : w.pos+' '+w.zh;
+    var opts = shuffle([w.es].concat(shuffle(WORDS.filter(function(x){return x.es!==w.es;})).slice(0,3).map(function(x){return x.es;})));
+    var btns = opts.map(function(o){
+      var ow = wordByEs(o);
+      return '<button class="opt" data-a="'+esc(o)+'" onclick="qPick(this)">'+esc(askEs ? ow.es : ow.zh)+
+             '<small>'+esc(askEs ? ow.pos : ow.pos+' '+ow.es)+'</small></button>';
+    }).join('');
+    body =
+      '<div class="card">'+
+        '<div class="pos">'+(askEs ? '看中文选西语' : '看西语选词义')+'</div>'+
+        '<div class="word" style="font-size:28px">'+esc(stem)+'</div>'+
+        '<div class="zh" style="font-size:13px;color:var(--ink3)">'+esc(sub)+'</div>'+
+      '</div>'+btns+
+      '<div class="judge" id="qJudge"></div>';
+  }
+  document.getElementById('quizArea').innerHTML = head + body;
+  quiz.answered = false;
+  if(QMODE === 'cloze' || QMODE === 'zh2w'){
+    var inp = document.getElementById('qIn');
+    inp.onkeyup = function(){ document.getElementById('qOk').disabled = !inp.value.trim(); };
+    setTimeout(function(){ inp.focus(); }, 120);
+  }
+}
+function qPick(btn){
+  if(quiz.answered) { nextQ(); return; }
+  var w = wordByEs(quiz.list[quiz.i]);
+  var ok = btn.getAttribute('data-a') === w.es;
+  quiz.answered = true; st.quiz.answered++;
+  if(ok){ quiz.right++; st.quiz.right++; } else { st.miss[w.es] = (st.miss[w.es]||0)+1; }
+  if(QMODE === 'zh2es'){ st.dirStat.answered++; if(ok) st.dirStat.right++; }
+  var all = document.querySelectorAll('.opt');
+  for(var i=0;i<all.length;i++){
+    var a = all[i].getAttribute('data-a');
+    if(a === w.es) all[i].className = 'opt right';
+    else if(all[i] === btn) all[i].className = 'opt wrong';
+  }
+  document.getElementById('qJudge').className = 'judge ' + (ok?'good':'no');
+  document.getElementById('qJudge').textContent = ok ? '答对了' : '正确答案：'+w.es+'（'+w.zh+'）';
+  markLog(); save(); renderTop();
+}
+function qReveal(){
+  if(quiz.answered) { nextQ(); return; }
+  var w = wordByEs(quiz.list[quiz.i]);
+  quiz.answered = true; st.quiz.answered++;
+  document.getElementById('qJudge').className = 'judge no';
+  document.getElementById('qJudge').textContent = '答案：'+(QMODE === 'zh2w' ? w.ex : w.ck)+'（'+w.zh+'）';
+  st.miss[w.es] = (st.miss[w.es]||0)+1;
+  if(QMODE === 'zh2w' || QMODE === 'cloze'){ st.dirStat.answered++; }
+  document.getElementById('qBtns').innerHTML = '<button class="btn primary" onclick="nextQ()">下一题</button>';
+  save(); renderTop();
+}
+function qCheck(){
+  if(quiz.answered) { nextQ(); return; }
+  var w = wordByEs(quiz.list[quiz.i]);
+  var rawIn = document.getElementById('qIn').value;
+  if(QMODE === 'zh2w'){
+    var r = sentScore(rawIn, w.ex);
+    quiz.answered = true; st.quiz.answered++;
+    st.dirStat.answered++;
+    var okW = r.ratio >= 0.8;
+    if(okW){ quiz.right++; st.quiz.right++; st.dirStat.right++; }
+    else { st.miss[w.es] = (st.miss[w.es]||0)+1; }
+    var msg = okW ? '很好，关键词都写到了'
+                  : '关键词命中 ' + r.hit + '/' + r.total + '，参考写法：' + w.ex;
+    document.getElementById('qJudge').className = 'judge ' + (okW?'good':'no');
+    document.getElementById('qJudge').textContent = msg;
+    document.getElementById('qBtns').innerHTML = '<button class="btn primary" onclick="nextQ()">下一题</button>';
+    markLog(); save(); renderTop();
+    return;
+  }
+  var v = norm(rawIn);
+  var ok = v === norm(w.ck) || v === norm(w.es);
+  quiz.answered = true; st.quiz.answered++;
+  if(ok){ quiz.right++; st.quiz.right++; } else { st.miss[w.es] = (st.miss[w.es]||0)+1; }
+  document.getElementById('qJudge').className = 'judge ' + (ok?'good':'no');
+  document.getElementById('qJudge').textContent = ok ? '答对了：'+w.ck : '正确答案：'+w.ck+'（你写的：'+document.getElementById('qIn').value.trim()+'）';
+  document.getElementById('qBtns').innerHTML = '<button class="btn primary" onclick="nextQ()">下一题</button>';
+  markLog(); save(); renderTop();
+}
+function nextQ(){
+  quiz.i++;
+  if(quiz.i >= quiz.list.length){
+    document.getElementById('quizArea').innerHTML =
+      '<div class="done"><div class="big">本轮测试结束</div><div class="num">'+quiz.right+' / '+quiz.list.length+'</div>'+
+      '<p>答错的词会在词本里标出“测验易错”次数。</p>'+
+      '<div class="btns"><button class="btn ghost" onclick="renderQuizMenu()">换种题型</button>'+
+      '<button class="btn primary" onclick="startQuiz()">再来一轮</button></div></div>';
+    return;
+  }
+  renderQuizQ();
+}
+
+/* ---------- 词本 ---------- */
+function importPanel(){
+  var bd = st.newBatch || today();
+  return '<div class="import">' +
+    '<div class="ttl">导入新词</div>' +
+    '<div class="batchtip">这批词的学习日记为下面的日期，从当天起独立走 +1、+2、+4、+7、+15、+30 天的排期。</div>' +
+    '<label>本批导入日期</label>' +
+    '<input type="date" id="inBatch" value="' + bd + '">' +
+    '<label>逐个添加</label>' +
+    '<input type="text" id="iwEs" placeholder="西语单词，如 documento" autocapitalize="off" autocomplete="off">' +
+    '<input type="text" id="iwZh" placeholder="中文释义，如 证件">' +
+    '<input type="text" id="iwPos" placeholder="词性，如 s. m.（可留空）" autocapitalize="off" autocomplete="off">' +
+    '<input type="text" id="iwEx" placeholder="西语例句（可留空）" autocapitalize="off" autocomplete="off">' +
+    '<input type="text" id="iwExZh" placeholder="例句中文（可留空）">' +
+    '<div class="btns"><button class="btn primary" onclick="addWord()">加入本批</button></div>' +
+    '<label>批量导入（每行一个词，用竖线分隔：西语|词性|中文|西语例句|中文例句，后三项可省略）</label>' +
+    '<textarea id="inBulk" placeholder="documento|s. m.|证件|Este es mi documento.|这是我的证件。\nreunión|s. f.|会议|La reunión es el lunes.|会议在周一。"></textarea>' +
+    '<div class="btns"><button class="btn ghost" onclick="importBulk()">批量导入本批</button></div>' +
+  '</div>';
+}
+function cleanWordObj(es, pos, zh, ex, exZh, batch){
+  return { es: es, pos: pos || 's.', zh: zh, ck: es, ex: ex || '', exZh: exZh || '' };
+}
+function wordExists(es){
+  for(var i=0;i<WORDS.length;i++) if(WORDS[i].es === es) return true;
+  return false;
+}
+function pushWord(obj, batch){
+  WORDS.push(obj);
+  st.words[obj.es] = { stage: 0, due: batch, hold: false, learned: batch };
+}
+function batchInput(){
+  var el = document.getElementById('inBatch');
+  var v = el ? el.value : '';
+  return v || defaultBatch();
+}
+function addWord(){
+  var es = (document.getElementById('iwEs').value || '').trim();
+  var zh = (document.getElementById('iwZh').value || '').trim();
+  if(!es || !zh){ toast('西语和中文释义都要填'); return; }
+  if(wordExists(es)){ toast('词本里已经有 ' + es); return; }
+  var batch = batchInput();
+  pushWord(cleanWordObj(es,
+    (document.getElementById('iwPos').value || '').trim(), zh,
+    (document.getElementById('iwEx').value || '').trim(),
+    (document.getElementById('iwExZh').value || '').trim(), batch), batch);
+  st.newBatch = batch;
+  save(); renderTop(); renderBook(); renderStudy();
+  toast('已加入 ' + es + '（' + mdOf(batch) + ' 批）');
+}
+function importBulk(){
+  var raw = document.getElementById('inBulk').value || '';
+  var lines = raw.split('\n');
+  var batch = batchInput(), added = 0, dup = 0, bad = 0;
+  for(var i=0;i<lines.length;i++){
+    var ln = lines[i].trim();
+    if(!ln) continue;
+    var p = ln.split('|');
+    var es = (p[0] || '').trim(), zh = (p[2] || '').trim();
+    if(!es || !zh){ bad++; continue; }
+    if(wordExists(es)){ dup++; continue; }
+    pushWord(cleanWordObj(es, (p[1]||'').trim(), zh, (p[3]||'').trim(), (p[4]||'').trim(), batch), batch);
+    added++;
+  }
+  if(!added){
+    toast(dup ? '这些词已经在词本里了' : '没解析到可导入的行');
+    return;
+  }
+  st.newBatch = batch;
+  save(); renderTop(); renderBook(); renderStudy();
+  var msg = '本批新增 ' + added + ' 个词（' + mdOf(batch) + ' 批）';
+  if(dup) msg += '，跳过重复 ' + dup;
+  if(bad) msg += '，格式不符 ' + bad;
+  toast(msg);
+}
+function removeWord(es){
+  if(!window.confirm('把 ' + es + ' 从词本移除？它的复习进度也会一起清掉。')) return;
+  for(var i=0;i<WORDS.length;i++){
+    if(WORDS[i].es === es){ WORDS.splice(i, 1); break; }
+  }
+  delete st.words[es];
+  if(st.miss) delete st.miss[es];
+  if(cur && cur.es === es) cur = null;
+  save(); renderTop(); renderBook(); renderStudy();
+  toast('已移除 ' + es);
+}
+function renderBook(){
+  var h = importPanel();
+  var groups = batchGroups();
+  if(!groups.length){
+    h += '<div class="hint">词本目前是空的，用上面的导入框添加单词。</div>';
+    document.getElementById('bookArea').innerHTML = h;
+    return;
+  }
+  var t = today();
+  for(var g=0;g<groups.length;g++){
+    var list = groups[g].list, sum = 0, done = 0, dueToday = 0;
+    for(var q=0;q<list.length;q++){
+      var s0 = st.words[list[q]], sg = s0.stage;
+      sum += sg > INTERVALS.length ? INTERVALS.length : sg;
+      if(sg > INTERVALS.length) done++;
+      var d0 = s0.hold ? s0.due : dueDateOf(learnedOf(list[q]), sg);
+      if(sg <= INTERVALS.length && d0 && diffDays(t, d0) <= 0) dueToday++;
+    }
+    var pct = Math.round(sum / (list.length * INTERVALS.length) * 100);
+    h += '<div class="bhead"><div class="bt">第 ' + (g+1) + ' 批 · ' + groups[g].date + ' 导入</div>' +
+         '<div class="bs">' + list.length + ' 词 &nbsp;|&nbsp; 已掌握 ' + done + ' &nbsp;|&nbsp; 今日待复习 ' + dueToday +
+         ' &nbsp;|&nbsp; 进度 ' + pct + '%</div></div>';
+    var ordered = list.slice().sort(function(a,b){
+      var wa = wordByEs(a), wb = wordByEs(b);
+      return wa.zh < wb.zh ? -1 : (wa.zh > wb.zh ? 1 : 0);
+    });
+    for(var i=0;i<ordered.length;i++){
+      var w = wordByEs(ordered[i]), s = st.words[ordered[i]];
+      var dots = '';
+      for(var k=1;k<=INTERVALS.length;k++){
+        var cls = s.stage >= k ? 'f' : '';
+        if(s.stage > INTERVALS.length) cls = 'c';
+        dots += '<i class="'+cls+'"></i>';
+      }
+      var missTxt = (st.miss && st.miss[w.es]) ? ' &nbsp;|&nbsp; 测验易错 '+st.miss[w.es]+' 次' : '';
+      var nextTxt;
+      if(s.stage > INTERVALS.length) nextTxt = '已掌握';
+      else if(s.hold) nextTxt = '下次复习：'+s.due+'（提前）';
+      else nextTxt = '下次复习：'+dueDateOf(learnedOf(w.es), s.stage);
+      var dirTxt = (st.dir === 'zh2es') ? '看中文说西语' : '看西语认词义';
+      h += '<div class="item"><div class="l1"><span class="w">'+esc(w.zh)+'</span><span class="es2">'+esc(w.es)+'</span></div>'+
+           '<div class="z">'+esc(w.pos)+' &nbsp;|&nbsp; 复习方向：'+dirTxt+'</div>'+
+           '<div class="dots">'+dots+'</div>'+
+           '<div class="next">学习日：'+learnedOf(w.es)+' &nbsp;|&nbsp; '+nextTxt+missTxt+
+           (w.ex ? ' &nbsp;|&nbsp; '+esc(w.ex) : '')+'</div>'+
+           '<button class="rm" onclick="removeWord(\''+esc(w.es)+'\')">移除此词</button></div>';
+    }
+  }
+  document.getElementById('bookArea').innerHTML = h;
+}
+/* ---------- 设置 ---------- */
+function renderSet(){
+  document.getElementById('inStart').value = st.newBatch || st.start || todayReal();
+  document.getElementById('inToday').value = st.todayOverride || todayReal();
+}
+function bindSet(){
+  document.getElementById('btnExport').onclick = exportProgress;
+  document.getElementById('btnImport').onclick = importProgress;
+  document.getElementById('btnSave').onclick = function(){
+    var s = document.getElementById('inStart').value;
+    var t = document.getElementById('inToday').value;
+    st.newBatch = s || '';
+    st.todayOverride = (t && t !== todayReal()) ? t : '';
+    ensure(); save(); renderTop(); renderStudy(); renderBook(); renderSet();
+    toast('已保存');
+  };
+  document.getElementById('btnReset').onclick = function(){
+    if(!window.confirm('确定清空所有复习进度和测验记录吗？')) return;
+    st = JSON.parse(JSON.stringify(DEF));
+    st.todayOverride = '';
+    WORDS = BASE_WORDS.slice();
+    ensure(); save(); renderTop(); renderDirSeg(); renderStudy(); renderBook(); renderSet();
+    toast('已重置');
+  };
+}
+
+/* ---------- SECTION: progress-io 进度备份与恢复 ---------- */
+function libVersion(){
+  var v = '';
+  for(var i=0;i<WORDS.length;i++){ var d = wordSd(WORDS[i]); if(d > v) v = d; }
+  return v;
+}
+function renderLibInfo(){
+  var el = document.getElementById('libInfo');
+  if(el) el.textContent = '当前词库版本：' + (libVersion() || '-') + ' · 共 ' + WORDS.length + ' 词。收到新版文件后，这里的日期应更新为最新批次日，可用来确认打开的是最新版。';
+}
+function exportProgress(){
+  var extra = [];
+  for(var i=0;i<WORDS.length;i++){
+    var w = WORDS[i], inBase = false;
+    for(var j=0;j<BASE_WORDS.length;j++){ if(BASE_WORDS[j].es === w.es){ inBase = true; break; } }
+    if(!inBase) extra.push({ es:w.es, pos:w.pos, zh:w.zh, ck:w.ck, ex:w.ex, exZh:w.exZh, sd:wordSd(w), src:w.src || '手动导入' });
+  }
+  var pack = { app:'es_ebbinghaus', ver:1, exported: today(), st: st, extraWords: extra };
+  var txt = JSON.stringify(pack);
+  var ta = document.getElementById('ioData');
+  ta.value = txt;
+  try{ ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); }catch(e){}
+  var ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  if(ok){ toast('备份文本已复制，请保存到备忘录'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast('备份文本已复制，请保存到备忘录'); },
+      function(){ toast('已生成备份文本，请长按文本框全选复制'); });
+    return;
+  }
+  toast('已生成备份文本，请长按文本框全选复制');
+}
+function importProgress(){
+  var ta = document.getElementById('ioData');
+  var raw = (ta.value || '').trim();
+  if(!raw){ toast('先把备份文本粘贴到文本框'); return; }
+  var pack;
+  try{ pack = JSON.parse(raw); }catch(e){ toast('备份文本不完整，请粘贴完整内容'); return; }
+  if(!pack || pack.app !== 'es_ebbinghaus' || !pack.st || !pack.st.words || !pack.st.log){
+    toast('这不是本应用的进度备份'); return;
+  }
+  if(!window.confirm('用备份（导出于 ' + (pack.exported || '未知日期') + '）覆盖当前进度？')) return;
+  st = pack.st;
+  if(!st.quiz) st.quiz = {answered:0, right:0};
+  if(!st.miss) st.miss = {};
+  if(!st.dirStat) st.dirStat = {answered:0, right:0};
+  if(st.dir !== 'zh2es' && st.dir !== 'es2zh') st.dir = 'zh2es';
+  if(typeof st.newBatch !== 'string') st.newBatch = '';
+  if(typeof st.mute !== 'boolean') st.mute = false;
+  if(typeof st.todayOverride !== 'string') st.todayOverride = '';
+  var ex = pack.extraWords || [];
+  for(var i=0;i<ex.length;i++){
+    var w = ex[i];
+    if(!w || !w.es || !w.zh) continue;
+    if(!wordExists(w.es)) WORDS.push({ es:w.es, pos:w.pos || 's.', zh:w.zh, ck:w.ck || w.es, ex:w.ex || '', exZh:w.exZh || '', sd:w.sd || today(), src:w.src || '手动导入' });
+  }
+  ensure(); save();
+  renderTop(); renderDirSeg(); renderSoundBtn(); renderStudy(); renderBook(); renderSet();
+  toast('进度已恢复，打卡与排期已接上');
+}
+
+/* ---------- 打卡台账（原 Excel 三张表的等效视图） ---------- */
+var SHEET_FILTER = '';
+function batchList(){
+  var arr = [];
+  for(var i=0;i<WORDS.length;i++){
+    var d = WORDS[i].sd || learnedOf(WORDS[i].es);
+    if(arr.indexOf(d) < 0) arr.push(d);
+  }
+  arr.sort();
+  return arr;
+}
+function wordSd(w){ return w.sd || learnedOf(w.es); }
+function wordDueDate(es){
+  var s = st.words[es];
+  if(!s) return '';
+  if(s.stage > INTERVALS.length) return '';
+  if(s.hold && s.due) return s.due;
+  var d = dueDateOf(learnedOf(es), s.stage);
+  return d || '';
+}
+function statusOf(es){
+  var s = st.words[es];
+  if(!s) return ['未开始','tagnew'];
+  if(s.stage > INTERVALS.length) return ['已掌握','tagok'];
+  if(s.stage === 0) return ['待学习','tagnew'];
+  return ['第 ' + s.stage + ' 次待复习','taggo'];
+}
+function renderSheet(){
+  var batches = batchList();
+  var seg = document.getElementById('sheetSeg');
+  var h = '<button class="' + (SHEET_FILTER===''?'on':'') + '" onclick="setSheetFilter(\'\')">全部 ' + WORDS.length + ' 词</button>';
+  for(var i=0;i<batches.length;i++){
+    var n = 0;
+    for(var j=0;j<WORDS.length;j++) if(wordSd(WORDS[j]) === batches[i]) n++;
+    h += '<button class="' + (SHEET_FILTER===batches[i]?'on':'') + '" onclick="setSheetFilter(\'' + batches[i] + '\')">' + mdOf(batches[i]) + ' 批 · ' + n + '</button>';
+  }
+  seg.innerHTML = h;
+
+  var rows = '';
+  var shown = 0;
+  for(var k=0;k<WORDS.length;k++){
+    var w = WORDS[k];
+    if(SHEET_FILTER && wordSd(w) !== SHEET_FILTER) continue;
+    shown++;
+    var sd = wordSd(w);
+    var stt = statusOf(w.es);
+    var next = wordDueDate(w.es);
+    var pips = '';
+    var stage = (st.words[w.es] ? st.words[w.es].stage : 0);
+    for(var p=1;p<=INTERVALS.length;p++){
+      var cls = 'pip';
+      if(stage >= p) cls += ' on';
+      else if(p === stage + 1) cls += ' now';
+      pips += '<i class="' + cls + '"></i>';
+    }
+    var dts = '';
+    for(var q=0;q<INTERVALS.length;q++) dts += addDays(sd, INTERVALS[q]).slice(5) + (q<INTERVALS.length-1?' / ':'');
+    rows += '<tr>'
+      + '<td class="dim">' + esc(wordSd(w).slice(5)) + '</td>'
+      + '<td class="w">' + esc(w.es) + '</td>'
+      + '<td class="dim">' + esc(w.pos) + '</td>'
+      + '<td>' + esc(w.zh) + '</td>'
+      + '<td class="pips">' + pips + '</td>'
+      + '<td class="dim">' + esc(dts) + '</td>'
+      + '<td class="dim">' + esc(next ? next.slice(5) : '-') + '</td>'
+      + '<td class="' + stt[1] + '">' + stt[0] + '</td>'
+      + '<td class="dim">' + esc(wordSd(w).slice(0,4) + '-' + wordSd(w).slice(5)) + '</td>'
+      + '<td class="dim">' + esc(w.src || '自建词') + '</td>'
+      + '</tr>';
+  }
+  var ledger = '<div class="tscroll"><table class="tbl"><thead><tr>'
+    + '<th>批</th><th>西语</th><th>词性</th><th>中文释义</th><th>节点</th><th>六个复习日</th><th>下次</th><th>状态</th><th>导入日</th><th>词表来源</th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + '<div class="note">节点行里蓝色小条是已通过的节点，橙色是下一个要过的节点。六个复习日由该词的导入日加 1、2、4、7、15、30 天推出。</div>'
+    + '<div class="btns"><button class="btn" onclick="exportLedgerCSV()">导出单词台账 CSV</button>'
+    + '<button class="btn ghost" onclick="exportDailyCSV()">导出每日打卡 CSV</button></div>';
+
+  var area = document.getElementById('sheetArea');
+  area.innerHTML = ledger + renderDaily() + renderRules();
+  var btns = area.querySelectorAll('.btn');
+}
+function renderDaily(){
+  var t0 = today();
+  var dates = {};
+  var order = [];
+  for(var i=0;i<WORDS.length;i++){
+    var sd = wordSd(WORDS[i]);
+    var push = function(d, label, batch){
+      if(!dates[d]){ dates[d] = { total:0, items:{}, label:{} }; order.push(d); }
+      dates[d].total++;
+      dates[d].items[batch] = (dates[d].items[batch]||0)+1;
+      dates[d].label[label] = 1;
+    };
+    push(sd, '学习日', sd);
+    for(var q=0;q<INTERVALS.length;q++) push(addDays(sd, INTERVALS[q]), '第 ' + (q+1) + ' 次', sd);
+  }
+  order.sort();
+  var wk = ['周日','周一','周二','周三','周四','周五','周六'];
+  var rows = '';
+  for(var m=0;m<order.length;m++){
+    var d = order[m];
+    var parts = [];
+    for(var b in dates[d].items) parts.push(mdOf(b) + ' 批 ' + dates[d].items[b] + ' 个');
+    var labs = [];
+    for(var l in dates[d].label) labs.push(l);
+    var lab = labs.join(' + ');
+    var dn = st.log[d] || 0;
+    var flag = dn > 0 ? '<span class="tagok">已完成 ' + dn + ' 次</span>' : (d < t0 ? '<span class="tagnew">未记录</span>' : '<span class="taggo">今天</span>');
+    rows += '<tr><td class="dim">' + esc(d) + '</td><td class="dim">' + wk[parse(d).getDay()] + '</td>'
+      + '<td>' + esc(lab) + '</td><td class="dim">' + esc(parts.join('，')) + '</td>'
+      + '<td>' + dates[d].total + '</td><td>' + flag + '</td></tr>';
+  }
+  return '<div class="sub">每日打卡安排</div><div class="tscroll"><table class="tbl"><thead><tr>'
+    + '<th>日期</th><th>星期</th><th>今日内容</th><th>涉及批次</th><th>词数</th><th>完成情况</th>'
+    + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + '<div class="note">完成情况来自复习页的翻卡记录：那天翻过一次卡就算完成。词数是到该日应复习的词量，两批撞在同一天时数字会偏大，可以再多分几批把量摊平。</div>';
+}
+function renderRules(){
+  var rows = '';
+  for(var i=0;i<RULES.length;i++){
+    rows += '<tr><td class="w">' + esc(RULES[i][0]) + '</td><td style="min-width:240px">' + esc(RULES[i][1]) + '</td></tr>';
+  }
+  return '<div class="sub">规则说明</div><div class="tscroll"><table class="tbl"><thead><tr>'
+    + '<th>项目</th><th>说明</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function setSheetFilter(d){ SHEET_FILTER = d; renderSheet(); }
+
+/* ---------- 导出 CSV（Excel 可直接打开） ---------- */
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  if(/[",\r\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+  return s;
+}
+function dumpCsv(rows, filename){
+  var text = '';
+  for(var i=0;i<rows.length;i++){
+    var cells = [];
+    for(var j=0;j<rows[i].length;j++) cells.push(csvCell(rows[i][j]));
+    text += cells.join(',') + '\r\n';
+  }
+  try{
+    var blob = new Blob(['\ufeff' + text], { type:'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 200);
+    toast('已导出，用 Excel 打开即可');
+  }catch(e){ toast('这台浏览器不支持直接导出，可截图或告诉我'); }
+}
+function batchName(sd){
+  var list = batchList();
+  return '第 ' + (list.indexOf(sd) + 1) + ' 批（' + sd + ' 导入）';
+}
+function exportLedgerCSV(){
+  var head = ['批次','序号','西语','词性','中文释义','例句（西语）','例句（中文）',
+    '第 1 次 +1 天','第 2 次 +2 天','第 3 次 +4 天','第 4 次 +7 天','第 5 次 +15 天','第 6 次 +30 天',
+    '导入日','当前节点','状态','下次复习','预计掌握日','词表来源','导出日期'];
+  var rows = [head];
+  var n = 0;
+  for(var i=0;i<WORDS.length;i++){
+    var w = WORDS[i]; var sd = wordSd(w); n++;
+    var s = st.words[w.es] || { stage:0 };
+    var stt = statusOf(w.es);
+    var dates = [];
+    for(var q=0;q<INTERVALS.length;q++) dates.push(addDays(sd, INTERVALS[q]));
+    rows.push([batchName(sd), n, w.es, w.pos, w.zh, w.ex || '', w.exZh || '',
+      dates[0],dates[1],dates[2],dates[3],dates[4],dates[5], sd,
+      s.stage > INTERVALS.length ? '已完成 6/6' : (s.stage === 0 ? '未开始' : '进行中 ' + s.stage + '/6'),
+      stt[0], wordDueDate(w.es) || '-', dates[5], w.src || '自建词', today()]);
+  }
+  dumpCsv(rows, '西语单词复习台账_' + today() + '.csv');
+}
+function exportDailyCSV(){
+  var t0 = today();
+  var wk = ['周日','周一','周二','周三','周四','周五','周六'];
+  var dates = {}, order = [];
+  for(var i=0;i<WORDS.length;i++){
+    var sd = wordSd(WORDS[i]);
+    var push = function(d, label){
+      if(!dates[d]){ dates[d] = { total:0, labels:{}, batches:{} }; order.push(d); }
+      dates[d].total++; dates[d].labels[label] = 1; dates[d].batches[sd] = 1;
+    };
+    push(sd, '学习日');
+    for(var q=0;q<INTERVALS.length;q++) push(addDays(sd, INTERVALS[q]), '第 ' + (q+1) + ' 次');
+  }
+  order.sort();
+  var rows = [['日期','星期','今日内容','涉及批次','词数合计','完成情况']];
+  for(var m=0;m<order.length;m++){
+    var d = order[m], labs = [], bs = [];
+    for(var l in dates[d].labels) labs.push(l);
+    for(var b in dates[d].batches) bs.push(batchName(b));
+    var dn = st.log[d] || 0;
+    rows.push([d, wk[parse(d).getDay()], labs.join(' + '), bs.join(' · '), dates[d].total,
+      dn > 0 ? ('已完成 ' + dn + ' 次') : (d < t0 ? '未记录' : '未到/待做')]);
+  }
+  dumpCsv(rows, '西语每日打卡_' + today() + '.csv');
+}
+/* ---------- 导航 ---------- */
+function go(v){
+  var names = ['study','quiz','book','sheet','set'];
+  for(var i=0;i<names.length;i++){
+    document.getElementById('v-'+names[i]).className = names[i]===v ? 'on' : '';
+  }
+  var btns = document.querySelectorAll('nav.tab button');
+  for(var j=0;j<btns.length;j++) btns[j].className = btns[j].getAttribute('data-v')===v ? 'on' : '';
+  document.getElementById('topTitle').textContent = v==='study' ? '今日复习' : (v==='quiz' ? '测试' : (v==='book' ? '单词本' : (v==='sheet' ? '打卡台账' : '统计与设置')));
+  if(v==='study') renderStudy();
+  if(v==='quiz'){ if(!quiz || quiz.i >= quiz.list.length){ quiz = null; } renderQuizMenu(); }
+  if(v==='book') renderBook();
+  if(v==='sheet') renderSheet();
+  if(v==='set'){ renderSet(); renderTop(); }
+}
+function bindNav(){
+  var btns = document.querySelectorAll('nav.tab button');
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick = function(){ go(this.getAttribute('data-v')); };
+  }
+}
+
+ensure(); bindNav(); bindSet(); renderDirSeg(); renderTop(); renderSoundBtn(); renderStudy(); renderBook(); renderSet();
+</script>
+</body>
+</html>
