@@ -650,7 +650,7 @@ function audioKey(es){ return String(es).toLowerCase().replace(/[^a-z0-9]+/g,'_'
 function playFile(name, onfail){
   stopAudio();
   try{
-    var a = new Audio('audio/' + name);
+    var a = new Audio('audio/' + name + '?v=20261214');
     _curAudio = a;
     var failed = function(){ if(_curAudio === a){ _curAudio = null; } onfail(); };
     a.onerror = failed;
