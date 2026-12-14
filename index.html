@@ -633,9 +633,8 @@ function pickVoice(){
   }catch(e){}
 }
 try{ if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } }catch(e){}
-function speak(text){
+function synthSpeak(text){
   try{
-    if(st.mute){ return; }
     if(!('speechSynthesis' in window)){ toast('这台设备不支持朗读'); return; }
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
@@ -644,12 +643,35 @@ function speak(text){
     speechSynthesis.speak(u);
   }catch(e){ toast('这台设备不支持朗读'); }
 }
-// 翻面朗读：先单词，稍顿后读例句；合并成一条 utterance，避免 iOS 只读首段
+/* SECTION: audio-playback 真实音频优先，系统语音兜底（iOS 主屏幕独立模式下系统语音不可用） */
+var _curAudio = null;
+function stopAudio(){ if(_curAudio){ try{ _curAudio.pause(); }catch(e){} _curAudio = null; } }
+function audioKey(es){ return String(es).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); }
+function playFile(name, onfail){
+  stopAudio();
+  try{
+    var a = new Audio('audio/' + name);
+    _curAudio = a;
+    var failed = function(){ if(_curAudio === a){ _curAudio = null; } onfail(); };
+    a.onerror = failed;
+    var pr = a.play();
+    if(pr && pr.catch) pr.catch(failed);
+    return a;
+  }catch(e){ onfail(); return null; }
+}
+function speakWord(w){
+  if(!w || st.mute) return;
+  playFile(audioKey(w.es) + '.mp3', function(){ synthSpeak(w.say || w.es); });
+}
+function speakEx(w){
+  if(!w || st.mute || !w.ex) return;
+  playFile(audioKey(w.es) + 'ex.mp3', function(){ synthSpeak(w.ex); });
+}
+// 翻面朗读：先单词音频，结束后接例句音频；音频缺失时回退系统语音整段
 function speakCard(w){
-  if(!w) return;
-  var parts = [ w.say || w.es ];
-  if(w.ex) parts.push(w.ex);
-  speak(parts.join('.  '));
+  if(!w || st.mute) return;
+  var a = playFile(audioKey(w.es) + '.mp3', function(){ synthSpeak((w.say || w.es) + '.  ' + (w.ex || '')); });
+  if(a){ a.onended = function(){ if(_curAudio === a){ _curAudio = null; speakEx(w); } }; }
 }
 function renderSoundBtn(){
   var b = document.getElementById('sndBtn');
@@ -659,7 +681,7 @@ function renderSoundBtn(){
 }
 function toggleSound(){
   st.mute = !st.mute; save(); renderSoundBtn();
-  if(st.mute){ try{ speechSynthesis.cancel(); }catch(e){} toast('已关闭发音'); }
+  if(st.mute){ stopAudio(); try{ speechSynthesis.cancel(); }catch(e){} toast('已关闭发音'); }
   else{ toast('已开启发音'); speakCard(cur); }
 }
 function toast(m){
@@ -755,8 +777,8 @@ function renderStudy(){
     b = '<div class="reveal"><div class="rw">' + esc(cur.es) + '</div>' +
         '<div class="rp">' + esc(cur.pos) + ' · ' + esc(cur.zh) + '</div></div>' +
         exBlock(cur, 'es') +
-        '<button class="speak" onclick="event.stopPropagation();speak(cur.say||cur.es)">朗读单词</button>' +
-        (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speak(cur.ex)">朗读例句</button>' : '');
+        '<button class="speak" onclick="event.stopPropagation();speakWord(cur)">朗读单词</button>' +
+        (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speakEx(cur)">朗读例句</button>' : '');
     tip = '点击卡片看西语';
     bBad = '忘记'; bMid = '模糊'; bOk = '认识';
   } else {
@@ -766,7 +788,7 @@ function renderStudy(){
     b = '<div class="reveal"><div class="rw">' + esc(cur.zh) + '</div>' +
         '<div class="rp">' + esc(cur.pos) + '</div></div>' +
         exBlock(cur, 'es') +
-        (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speak(cur.ex)">朗读例句</button>' : '');
+        (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speakEx(cur)">朗读例句</button>' : '');
     tip = '点击卡片看释义与例句';
     bBad = '忘记'; bMid = '模糊'; bOk = '认识';
   }
