@@ -774,8 +774,8 @@ function renderStudy(){
         '<div class="cword">' + esc(cur.zh) + '</div>' +
         '<div class="asktip">先出声说出它的西语，再翻面对答案</div>' +
         exBlock(cur, 'zh');
-    b = '<div class="reveal"><div class="rw">' + esc(cur.es) + '</div>' +
-        '<div class="rp">' + esc(cur.pos) + ' · ' + esc(cur.zh) + '</div></div>' +
+    b = '<div class="word" style="font-size:30px;margin-top:6px">' + esc(cur.es) + '</div>' +
+        '<div class="rp" style="margin-top:2px">' + esc(cur.pos) + ' · ' + esc(cur.zh) + '</div>' +
         exBlock(cur, 'es') +
         '<button class="speak" onclick="event.stopPropagation();speakWord(cur)">朗读单词</button>' +
         (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speakEx(cur)">朗读例句</button>' : '');
@@ -785,7 +785,8 @@ function renderStudy(){
     f = '<div class="pos">' + esc(cur.pos) + '</div>' +
         '<div class="cword">' + esc(cur.es) + '</div>' +
         '<div class="asktip">先说出它的意思，再翻面对答案</div>';
-    b = '<div class="reveal"><div class="rw">' + esc(cur.zh) + '</div>' +
+    b = '<div class="word" style="font-size:30px;margin-top:6px">' + esc(cur.es) + '</div>' +
+        '<div class="reveal"><div class="rw">' + esc(cur.zh) + '</div>' +
         '<div class="rp">' + esc(cur.pos) + '</div></div>' +
         exBlock(cur, 'es') +
         (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speakEx(cur)">朗读例句</button>' : '');
