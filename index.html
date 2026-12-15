@@ -671,11 +671,10 @@ function speakEx(w){
   if(!w || st.mute || !w.ex) return;
   playFile(audioKey(w.es) + 'ex.mp3', function(){ synthSpeak(w.ex); });
 }
-// 翻面朗读：先单词音频，结束后接例句音频；音频缺失时回退系统语音整段
+// 翻面自动朗读：只读单词，不读例句；例句用手动按钮听；音频缺失时回退系统语音读单词
 function speakCard(w){
   if(!w || st.mute) return;
-  var a = playFile(audioKey(w.es) + '.mp3', function(){ synthSpeak((w.say || w.es) + '.  ' + (w.ex || '')); });
-  if(a){ a.onended = function(){ if(_curAudio === a){ _curAudio = null; speakEx(w); } }; }
+  playFile(audioKey(w.es) + '.mp3', function(){ synthSpeak(w.say || w.es); });
 }
 function renderSoundBtn(){
   var b = document.getElementById('sndBtn');
