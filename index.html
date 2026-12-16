@@ -82,6 +82,7 @@ section.on{display:block}
 .blank{display:inline-block;min-width:96px;border-bottom:2px solid var(--blue);text-align:center;color:var(--blue);font-weight:600}
 .flipTip{text-align:center;color:var(--ink3);font-size:13px;margin-top:auto;padding-top:18px}
 .speak{border:0;background:var(--blue-soft);color:var(--blue);font-size:13px;padding:6px 12px;border-radius:20px;margin-top:14px;align-self:flex-start}
+.speak.listening{background:#fdecec;color:#e15a5a;font-weight:600}
 /* 按钮 */
 .btns{display:flex;gap:12px;margin-top:16px}
 .btn{flex:1;border:0;border-radius:14px;padding:15px 0;font-size:16px;font-weight:600;background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(20,30,60,.06);cursor:pointer}
@@ -269,7 +270,7 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
       <label style="margin-top:14px">今天日期（一般不用改，除非你想预览未来某天）</label>
       <input type="date" id="inToday">
       <div class="btns"><button class="btn ghost" id="btnSave">保存设置</button></div>
-      <p>间隔由当天反馈决定：认识→当天不再出现，下次间隔逐级拉长，最长一年；模糊→当天至少再出现一次，之后短间隔复习；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。忘记隔 2 个别的词、模糊隔 3 个别的词后重出，直到认识或熟知；当天没打完的留到次日。忘记/模糊累加难度分（2/1），干净认识减 2，难度越高认识后的间隔越短。默认方向是看中文说西语，翻面前先出声说出西语，顶部可切换。</p>
+      <p>间隔由当天反馈决定：认识→当天不再出现，下次间隔逐级拉长，最长一年；模糊→当天至少再出现一次，之后短间隔复习；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。忘记隔 2 个别的词、模糊隔 3 个别的词后重出，直到认识或熟知；当天没打完的留到次日。忘记/模糊累加难度分（2/1），干净认识减 2，难度越高认识后的间隔越短。默认方向是看中文说西语，翻面前先出声说出西语，顶部可切换；正面「语音回答」按钮可听你说西语并自动比对对错（需浏览器支持语音识别，iPhone 建议用 Safari 标签页，主屏幕独立模式可能不支持）。</p>
     </div>
     <!-- SECTION: progress-io 进度备份与迁移 -->
     <div class="set">
@@ -743,6 +744,58 @@ function speakEx(w){
   if(!w || st.mute || !w.ex) return;
   playFile(audioKey(w.es) + 'ex.mp3', function(){ synthSpeak(w.ex); });
 }
+/* SECTION: voice-answer 语音回答比对（Web Speech API，es-ES） */
+var _rec = null;
+var _voice = null;
+function resetMic(){
+  var b = document.getElementById('micBtn');
+  if(b){ b.textContent = '语音回答'; b.className = 'speak'; }
+}
+function stopVoice(){
+  if(_rec){ try{ _rec.stop(); }catch(e){} _rec = null; }
+  resetMic();
+}
+function voiceBanner(){
+  if(!_voice || !cur || _voice.es !== cur.es) return '';
+  return '<div class="judge ' + (_voice.ok ? 'good' : 'no') + '" style="margin-top:6px">' +
+    (_voice.ok ? '语音回答正确：' : '语音回答不匹配：') + esc(_voice.heard) +
+    (_voice.ok ? '' : '（目标：' + esc(cur.say || cur.es) + '）') + '</div>';
+}
+function voiceAnswer(){
+  if(!cur) return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('这台浏览器不支持语音识别，请翻面后自评'); return; }
+  stopVoice();
+  var r = new SR();
+  r.lang = 'es-ES'; r.interimResults = false; r.maxAlternatives = 3;
+  _rec = r;
+  var b = document.getElementById('micBtn');
+  if(b){ b.textContent = '正在听…请说西语'; b.className = 'speak listening'; }
+  r.onresult = function(ev){
+    var alts = [];
+    for(var i=0;i<ev.results[0].length;i++) alts.push(ev.results[0][i].transcript);
+    judgeVoice(alts);
+  };
+  r.onerror = function(ev){ toast('语音识别失败（' + (ev.error || '未知') + '），请翻面自评'); stopVoice(); };
+  r.onend = function(){ resetMic(); };
+  try{ r.start(); }catch(e){ toast('无法启动麦克风，请翻面自评'); stopVoice(); }
+}
+function judgeVoice(alts){
+  var w = cur; if(!w) return;
+  var targets = [w.say || w.es, w.es, w.ck];
+  var ok = false;
+  for(var a=0;a<alts.length && !ok;a++){
+    for(var k=0;k<targets.length;k++){
+      if(norm(alts[a]) === norm(targets[k]) || sentScore(alts[a], targets[k]).ratio >= 0.8){ ok = true; break; }
+    }
+  }
+  _voice = { es: w.es, ok: ok, heard: alts[0] || '' };
+  var f = document.getElementById('frontLine');
+  if(f && f.style.display !== 'none'){ flip(); }
+  var bl = document.getElementById('backLine');
+  if(bl){ bl.insertAdjacentHTML('afterbegin', voiceBanner()); }
+  toast(ok ? '语音回答正确' : '语音不匹配，请对照答案');
+}
 // 翻面自动朗读：只读单词，不读例句；例句用手动按钮听；音频缺失时回退系统语音读单词
 function speakCard(w){
   if(!w || st.mute) return;
@@ -847,9 +900,11 @@ function renderStudy(){
   if(st.dir === 'zh2es'){
     f = '<div class="pos">' + esc(cur.pos) + '</div>' +
         '<div class="cword">' + esc(cur.zh) + '</div>' +
-        '<div class="asktip">先出声说出它的西语，再翻面对答案</div>' +
+        '<div class="asktip">先出声说出它的西语，再翻面对答案；也可点下面按钮用语音回答</div>' +
+        '<button class="speak" id="micBtn" onclick="event.stopPropagation();voiceAnswer()">语音回答</button>' +
         exBlock(cur, 'zh');
-    b = '<div class="word" style="font-size:30px;margin-top:6px">' + esc(cur.es) + '</div>' +
+    b = voiceBanner() +
+        '<div class="word" style="font-size:30px;margin-top:6px">' + esc(cur.es) + '</div>' +
         '<div class="rp" style="margin-top:2px">' + esc(cur.pos) + ' · ' + esc(cur.zh) + '</div>' +
         exBlock(cur, 'es') +
         '<button class="speak" onclick="event.stopPropagation();speakWord(cur)">朗读单词</button>' +
@@ -894,6 +949,7 @@ function flip(){
 }
 function answer(level){
   if(!cur) return;
+  stopVoice(); _voice = null;
   var s = st.words[cur.es];
   var t = today();
   if(level === 3){ // 熟知：永久不再安排复习
@@ -1528,6 +1584,7 @@ function exportDailyCSV(){
 }
 /* ---------- 导航 ---------- */
 function go(v){
+  stopVoice();
   document.body.classList.toggle('fitscreen', v==='study' || v==='quiz');
   var names = ['study','quiz','book','sheet','set'];
   for(var i=0;i<names.length;i++){
