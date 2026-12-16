@@ -667,8 +667,13 @@ function newCountToday(){
   var n = 0, t = today();
   for(var i=0;i<WORDS.length;i++){
     var e = WORDS[i].es, s = st.words[e];
-    if(s.stage === 0 && !s.mastered && learnedOf(e) <= t) n++;
+    if(s.stage === 0 && !s.mastered && learnedOf(e) === t) n++;
   }
+  return n;
+}
+function importedTodayCount(){
+  var n = 0, t = today();
+  for(var i=0;i<WORDS.length;i++) if(wordSd(WORDS[i]) === t) n++;
   return n;
 }
 function masteredCount(){
@@ -788,7 +793,7 @@ function renderTop(){
   var grps = batchGroups();
   document.getElementById('kB1').textContent = WORDS.length;
   document.getElementById('kB2').textContent = grps.length;
-  document.getElementById('kB3').textContent = newCountToday();
+  document.getElementById('kB3').textContent = importedTodayCount();
   var total = due.length + done;
   document.getElementById('topBar').style.width = total ? (done/total*100)+'%' : '0%';
   document.getElementById('k1').textContent = Object.keys(st.log).reduce(function(a,k){return a+st.log[k];},0);
