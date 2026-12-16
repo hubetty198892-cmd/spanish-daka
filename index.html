@@ -47,7 +47,17 @@ body.fitscreen .ex .cn{font-size:12px;margin-top:3px}
 body.fitscreen .reveal{margin-top:8px;padding:8px 12px}
 body.fitscreen .reveal .rw{font-size:22px}
 body.fitscreen .speak{margin-top:8px;padding:4px 10px;font-size:12px}
-.flipmod{margin-top:10px;background:var(--blue);color:#fff;border-radius:14px;padding:14px 0;text-align:center;font-size:16px;font-weight:600;box-shadow:0 2px 10px rgba(47,111,237,.25);cursor:pointer}
+.flipmod{margin-top:10px;background:var(--blue-soft);color:var(--blue);border-radius:16px;padding:16px 0;text-align:center;font-size:16px;font-weight:600;cursor:pointer}
+.studyflat{background:transparent;box-shadow:none;border-radius:0;padding:0 2px}
+.exhint{margin-top:18px}
+.exhint .en{font-size:18px;line-height:1.7}
+.exhint .speak{margin-top:8px}
+.blurzh{filter:blur(5px);color:var(--ink2);font-size:14px;margin-top:8px;user-select:none}
+.hl{color:var(--blue);font-weight:700}
+#ansBtns .btn.bad{background:#fdecec;color:#e15a5a}
+#ansBtns .btn.mid{background:var(--blue-soft);color:var(--blue)}
+#ansBtns .btn.ok{background:#f0faf5;color:#22a06b}
+#ansBtns .btn.master{background:#f3efff;color:#7a5af8}
 .flipmod:active{transform:scale(.98)}
 body.fitscreen #ansBtns{margin-top:10px}
 body.fitscreen .btns{margin-top:8px;gap:8px}
@@ -221,7 +231,7 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
 <div class="wrap">
 
   <!-- 学习 -->
-  <section id="v-study" class="on">
+  <section id="v-study" class="on" onclick="studyTap(event)">
     <div class="dirseg" id="dirSeg"></div>
     <div id="studyArea"></div>
   </section>
@@ -831,6 +841,18 @@ function pickNext(){
   if(!due.length) return null;
   return wordByEs(due[0]);
 }
+function clozeEx(w){
+  if(!w.ex) return '';
+  var e = esc(w.ex);
+  if(w.ck && e.indexOf(esc(w.ck)) >= 0) return e.replace(esc(w.ck), '<span class="blank">&nbsp;</span>');
+  return e;
+}
+function hlEx(w){
+  if(!w.ex) return '';
+  var e = esc(w.ex);
+  if(w.ck && e.indexOf(esc(w.ck)) >= 0) return e.replace(esc(w.ck), '<b class="hl">' + esc(w.ck) + '</b>');
+  return e;
+}
 function exBlock(w, side){
   if(side === 'zh' ){
     if(!w.exZh) return '';
@@ -855,11 +877,13 @@ function renderStudy(){
   if(st.dir === 'zh2es'){
     f = '<div class="pos">' + esc(cur.pos) + '</div>' +
         '<div class="cword">' + esc(cur.zh) + '</div>' +
-        '<div class="asktip">先出声说出它的西语，再翻面对答案</div>' +
-        exBlock(cur, 'zh');
+        '<div class="asktip">先出声说出它的西语，再点底部按钮对答案</div>' +
+        (cur.ex ? '<div class="exhint"><div class="en">' + clozeEx(cur) + '</div>' +
+          '<button class="speak" onclick="event.stopPropagation();speakEx(cur)">朗读例句</button>' +
+          (cur.exZh ? '<div class="blurzh">' + esc(cur.exZh) + '</div>' : '') + '</div>' : '');
     b = '<div class="word" style="font-size:30px;margin-top:6px">' + esc(cur.es) + '</div>' +
         '<div class="rp" style="margin-top:2px">' + esc(cur.pos) + ' · ' + esc(cur.zh) + '</div>' +
-        exBlock(cur, 'es') +
+        (cur.ex ? '<div class="ex"><div class="en">' + hlEx(cur) + '</div>' + (cur.exZh ? '<div class="cn">' + esc(cur.exZh) + '</div>' : '') + '</div>' : '') +
         '<button class="speak" onclick="event.stopPropagation();speakWord(cur)">朗读单词</button>' +
         (cur.ex ? '<button class="speak" onclick="event.stopPropagation();speakEx(cur)">朗读例句</button>' : '');
     tip = '点击卡片看西语';
@@ -877,7 +901,7 @@ function renderStudy(){
     bBad = '忘记'; bMid = '模糊'; bOk = '认识';
   }
   area.innerHTML =
-    '<div class="card" onclick="flip()">' +
+    '<div class="card studyflat" onclick="flip()">' +
       tag +
       '<div id="frontLine">' + f + '</div>' +
       '<div id="backLine" style="display:none">' + b + '</div>' +
@@ -889,6 +913,11 @@ function renderStudy(){
       '<button class="btn ok" onclick="answer(2)">' + bOk + '</button>' +
       '<button class="btn master" onclick="answer(3)">熟知</button>' +
     '</div>';
+}
+function studyTap(e){
+  var t = e && e.target;
+  if(t && t.closest && t.closest('button,input,select,textarea,a,.dirseg')) return; // 控件不触发翻面
+  flip();
 }
 function flip(){
   var f = document.getElementById('frontLine');
