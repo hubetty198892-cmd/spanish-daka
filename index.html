@@ -31,12 +31,14 @@ body>.wrap{flex:1;display:flex;flex-direction:column;width:100%}
 #studyArea{flex:1;display:flex;flex-direction:column;justify-content:center}
 #studyArea .card{min-height:min(340px,46vh)}
 /* SECTION: fitscreen 复习页/测试页单屏布局，不上下滑动 */
-body.fitscreen{height:100dvh;overflow:hidden;padding-bottom:0}
-body.fitscreen>.wrap{flex:1;min-height:0;overflow:hidden;padding-bottom:64px}
+body.fitscreen{height:100vh;height:100dvh;overflow:hidden;padding-bottom:0}
+body.fitscreen>.wrap{flex:1;min-height:0;overflow:hidden;padding-bottom:140px}
 body.fitscreen #v-study.on,body.fitscreen #v-quiz.on{display:flex;flex-direction:column;flex:1;min-height:0}
 body.fitscreen #studyArea,body.fitscreen #quizArea{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow:auto}
 body.fitscreen #quizArea .card{flex:0 1 auto;min-height:0;margin-top:8px;padding:14px 16px}
-body.fitscreen #studyArea .card{flex:1 1 auto;min-height:0;margin-top:8px;padding:14px 16px;overflow:auto}
+body.fitscreen #studyArea .card{flex:0 1 auto;min-height:0;margin-top:8px;padding:14px 16px;overflow:auto}
+body.fitscreen #flipMod,body.fitscreen #ansBtns{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding-left:18px;padding-right:18px;box-sizing:border-box;z-index:25}
+body.fitscreen #ansBtns{margin-top:0}
 body.fitscreen .dirseg{margin-top:8px}
 body.fitscreen .dirseg button{padding:7px 0;font-size:13px}
 body.fitscreen .cword{font-size:clamp(20px,4.2vh,27px);margin:8px 0 2px}
