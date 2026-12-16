@@ -76,6 +76,7 @@ section.on{display:block}
 .opt.right{border-color:var(--ok);background:#f0faf5;color:var(--ok);font-weight:600}
 .opt.wrong{border-color:var(--bad);background:#fdf2f2;color:var(--bad)}
 .opt small{display:block;color:var(--ink3);font-size:12px}
+.opt small.fb{display:inline-block;margin-left:8px;font-weight:700;font-size:13px}
 /* 输入 */
 input[type=text],input[type=date]{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font-size:17px;color:var(--ink);outline:none}
 input[type=text]:focus{border-color:var(--blue)}
@@ -241,7 +242,7 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
       <label style="margin-top:14px">今天日期（一般不用改，除非你想预览未来某天）</label>
       <input type="date" id="inToday">
       <div class="btns"><button class="btn ghost" id="btnSave">保存设置</button></div>
-      <p>间隔由当天反馈决定：认识→当天不再出现，下次间隔逐级拉长，最长一年；模糊→当天至少再出现一次，之后短间隔复习；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。模糊/忘记的词隔 3 个别的词后重出，直到认识或熟知；当天没打完的留到次日。默认方向是看中文说西语，翻面前先出声说出西语，顶部可切换。</p>
+      <p>间隔由当天反馈决定：认识→当天不再出现，下次间隔逐级拉长，最长一年；模糊→当天至少再出现一次，之后短间隔复习；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。忘记隔 2 个别的词、模糊隔 3 个别的词后重出，直到认识或熟知；当天没打完的留到次日。忘记/模糊累加难度分（2/1），干净认识减 2，难度越高认识后的间隔越短。默认方向是看中文说西语，翻面前先出声说出西语，顶部可切换。</p>
     </div>
     <!-- SECTION: progress-io 进度备份与迁移 -->
     <div class="set">
@@ -274,7 +275,8 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
 var INTERVALS = [1,2,4,7,15,30]; // 展示用：进度条满格次数
 var LONG_IV = [2,4,7,15,30,60,120,240,365]; // 认识：间隔逐级拉长，最长一年
 var SHORT_IV = {fuzzy:2, forgot:1}; // 模糊/忘记当天重打通过后的短间隔
-var RETRY_GAP = 3; // 不熟的词隔几个其他词后再出现（参考墨墨背单词）
+var RETRY_GAP = 3; // 模糊：隔几个其他词后再出现
+var FORGOT_GAP = 2; // 忘记：更密的重打间隔
 
 function pad(n){ return n<10 ? '0'+n : ''+n; }
 function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -505,9 +507,9 @@ var WORDS = [
  {es:'virtud',pos:'s. f.',zh:'美德，品德',ck:'virtudes',ex:'Las religiones quieren aumentar las virtudes de las personas.',exZh:'宗教希望增加人们的美德。',sd:'2026-12-16',src:'1.09 宗教（照片导入）'}
 ];
 var RULES = [
-  ['反馈驱动间隔','当天第一次出现的反馈决定日后间隔：认识→当天不再出现，间隔逐级拉长（2、4、7、15、30、60、120、240、365 天，最长一年）；模糊→当天至少再出现一次，通过后短间隔（2 天）复习；忘记→当天必重复，通过后次日再来；熟知→永久不再安排复习。'],
+  ['反馈驱动间隔','认识→当天不再出现，间隔按阶梯（2、4、7、15、30、60、120、240、365 天）拉长并除以难度系数 (1+0.5×难度分)，最长一年；模糊→当天至少再出现一次，通过后短间隔（2 天）；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。难度分=2×忘记次数+1×模糊次数，每次干净认识减 2：错得越多出现越频，学会后逐步回落。'],
   ['批次与起算日','每个词所属批次由它的导入日期决定，六个复习日全部从该词的导入日起算，不与其它批次混排。本表：第 1 批 12-12 导入，第 2 批 12-13 导入。'],
-  ['当日重打','模糊/忘记的词隔 3 个其他词后再次出现，直到标认识或熟知；当天没打完的留到次日继续。重打通过后的间隔按当天最差反馈算：忘记→1 天，模糊→2 天。'],
+  ['当日重打','忘记隔 2 个其他词、模糊隔 3 个其他词后再次出现，直到标认识或熟知；当天没打完的留到次日继续。重打通过后的间隔按当天最差反馈算：忘记→1 天，模糊→2 天。'],
   ['复习方向','默认看中文说西语（正向回忆，先出声说出西语再翻面对答案），可切回看西语认词义。正向方向单独统计成功率。'],
   ['本次新增内容','第 2 批来自 4-3、4-4 词汇表的高亮词，以及 4-1 对话、4-2 课文里出现的新词；例句优先采用课文原句，词汇表里没有课文句的词用日常简单句补。'],
   ['待核对项','4-1 那页照片是竖拍且有手写笔记遮挡，个别词形的例句用词与教材原句可能有出入；例句列以课文原句为准的那几行可直接对照课本复核。'],
@@ -573,7 +575,7 @@ function today(){ return st.todayOverride || todayReal(); }
 function ensure(){
   for(var i=0;i<WORDS.length;i++){
     var w = WORDS[i].es;
-    if(!st.words[w]) st.words[w] = { stage: 0, due: (WORDS[i].sd || defaultBatch()), hold: false, learned: (WORDS[i].sd || defaultBatch()), iv: -1, mastered: false, fbDate: '', fb: 9, last: '' };
+    if(!st.words[w]) st.words[w] = { stage: 0, due: (WORDS[i].sd || defaultBatch()), hold: false, learned: (WORDS[i].sd || defaultBatch()), iv: -1, mastered: false, fbDate: '', fb: 9, last: '', d: 0 };
     else {
       var sw0 = st.words[w];
       if(!sw0.learned) sw0.learned = st.start || todayReal();
@@ -582,6 +584,7 @@ function ensure(){
       if(typeof sw0.fb !== 'number') sw0.fb = 9;
       if(typeof sw0.fbDate !== 'string') sw0.fbDate = '';
       if(typeof sw0.last !== 'string') sw0.last = '';
+      if(typeof sw0.d !== 'number') sw0.d = 0;
     }
   }
 }
@@ -876,9 +879,10 @@ function answer(level){
     if(wasRetry){ // 当天重打通过：按当天最差反馈走短间隔
       iv = (s.fbDate === t && s.fb === 0) ? SHORT_IV.forgot : SHORT_IV.fuzzy;
       s.iv = -1;
-    } else { // 当天第一次就认识：间隔逐级拉长，最长一年
+    } else { // 当天第一次就认识：难度衰减后按阶梯拉长，难度越高间隔越短
+      s.d = Math.max(0, (s.d || 0) - 2);
       s.iv = Math.min((typeof s.iv === 'number' ? s.iv : -1) + 1, LONG_IV.length - 1);
-      iv = LONG_IV[s.iv];
+      iv = Math.max(1, Math.round(LONG_IV[s.iv] / (1 + 0.5 * (s.d || 0))));
     }
     s.stage++; s.last = t; s.hold = false; s.due = addDays(t, iv);
     s.fbDate = ''; s.fb = 9;
@@ -888,8 +892,9 @@ function answer(level){
     s.hold = true; s.due = t;
     if(s.fbDate !== t){ s.fbDate = t; s.fb = 9; }
     s.fb = Math.min(s.fb, level);
+    s.d = (s.d || 0) + (level === 0 ? 2 : 1);
     if(st.retry.indexOf(cur.es) < 0) st.retry.push(cur.es);
-    st.retryGap[cur.es] = RETRY_GAP;
+    st.retryGap[cur.es] = (level === 0 ? FORGOT_GAP : RETRY_GAP);
   }
   for(var gi=0;gi<st.retry.length;gi++){
     var ge = st.retry[gi];
@@ -902,7 +907,7 @@ function answer(level){
   markLog(); save(); renderTop();
   toast(level===3 ? '已标熟知，永久不再安排复习'
         : level===2 ? '认识，当天不再出现，下次间隔拉长'
-        : (level===1 ? '先过几个别的词，今天稍后再来一次' : '今天必重复，通过后明天再来'));
+        : (level===1 ? '隔 3 个词后今天再来一次' : '隔 2 个词后今天重打，通过后明天再来'));
   renderStudy();
 }
 
@@ -910,7 +915,7 @@ function answer(level){
 var QMODE = 'zh2es';
 function renderQuizMenu(){
   document.getElementById('quizArea').innerHTML =
-    '<div class="hint">测试题目从你的词本里随机抽取，答错过的词会更容易被抽到。</div>'+
+    '<div class="hint">测试题目从你的词本里随机抽取，答错过的词会更容易被抽到。选完选项会直接在选项上标「正确/错误」，点「下一题」继续。</div>'+
     '<div class="seg" style="margin-top:14px">'+
       '<button class="'+(QMODE==='zh2es'?'on':'')+'" onclick="setMode(\'zh2es\')">看中文选西语</button>'+
       '<button class="'+(QMODE==='zh2w'?'on':'')+'" onclick="setMode(\'zh2w\')">看中文写西语</button>'+
@@ -937,7 +942,7 @@ function quizPool(){
 function startQuiz(){
   var list = quizPool();
   if(!list.length){ toast('词本是空的'); return; }
-  quiz = { list: list, i: 0, right: 0, answered: false };
+  quiz = { list: list, i: 0, right: 0, answered: false, opts: null, lastPick: null, lastOk: false };
   renderQuizQ();
 }
 function renderQuizQ(){
@@ -974,22 +979,28 @@ function renderQuizQ(){
     var askEs = QMODE === 'zh2es';
     var stem = askEs ? w.zh : w.es;
     var sub = askEs ? w.pos : w.pos+' '+w.zh;
-    var opts = shuffle([w.es].concat(shuffle(WORDS.filter(function(x){return x.es!==w.es;})).slice(0,3).map(function(x){return x.es;})));
-    var btns = opts.map(function(o){
+    if(!quiz.opts){ quiz.opts = shuffle([w.es].concat(shuffle(WORDS.filter(function(x){return x.es!==w.es;})).slice(0,3).map(function(x){return x.es;}))); }
+    var btns = quiz.opts.map(function(o){
       var ow = wordByEs(o);
-      return '<button class="opt" data-a="'+esc(o)+'" onclick="qPick(this)">'+esc(askEs ? ow.es : ow.zh)+
-             '<small>'+esc(askEs ? ow.pos : ow.pos+' '+ow.es)+'</small></button>';
+      var cls = 'opt', fb = '';
+      if(quiz.answered){
+        if(o === w.es){ cls += ' right'; fb = '<small class="fb">'+(quiz.lastPick===o ? '✓ 正确' : '✓ 正确答案')+'</small>'; }
+        else if(o === quiz.lastPick){ cls += ' wrong'; fb = '<small class="fb">✗ 错误</small>'; }
+      }
+      return '<button class="'+cls+'" data-a="'+esc(o)+'" onclick="qPick(this)">'+esc(askEs ? ow.es : ow.zh)+
+             '<small>'+esc(askEs ? ow.pos : ow.pos+' '+ow.es)+'</small>'+fb+'</button>';
     }).join('');
+    var nextBtn = quiz.answered ? '<div class="btns"><button class="btn primary" onclick="nextQ()">下一题 →</button></div>' : '';
+    var judgeTxt = quiz.answered ? (quiz.lastOk ? '答对了' : '正确答案：'+w.es+'（'+w.zh+'）') : '';
     body =
       '<div class="card">'+
         '<div class="pos">'+(askEs ? '看中文选西语' : '看西语选词义')+'</div>'+
         '<div class="word" style="font-size:28px">'+esc(stem)+'</div>'+
         '<div class="zh" style="font-size:13px;color:var(--ink3)">'+esc(sub)+'</div>'+
-      '</div>'+btns+
-      '<div class="judge" id="qJudge"></div>';
+      '</div>'+btns+nextBtn+
+      '<div class="judge '+(quiz.answered ? (quiz.lastOk?'good':'no') : '')+'" id="qJudge">'+judgeTxt+'</div>';
   }
   document.getElementById('quizArea').innerHTML = head + body;
-  quiz.answered = false;
   if(QMODE === 'cloze' || QMODE === 'zh2w'){
     var inp = document.getElementById('qIn');
     inp.onkeyup = function(){ document.getElementById('qOk').disabled = !inp.value.trim(); };
@@ -997,21 +1008,16 @@ function renderQuizQ(){
   }
 }
 function qPick(btn){
-  if(quiz.answered) { nextQ(); return; }
+  if(quiz.answered) return; // 答完后用「下一题」按钮继续，避免误触跳题
   var w = wordByEs(quiz.list[quiz.i]);
-  var ok = btn.getAttribute('data-a') === w.es;
-  quiz.answered = true; st.quiz.answered++;
+  var pick = btn.getAttribute('data-a');
+  var ok = pick === w.es;
+  quiz.answered = true; quiz.lastPick = pick; quiz.lastOk = ok;
+  st.quiz.answered++;
   if(ok){ quiz.right++; st.quiz.right++; } else { st.miss[w.es] = (st.miss[w.es]||0)+1; }
   if(QMODE === 'zh2es'){ st.dirStat.answered++; if(ok) st.dirStat.right++; }
-  var all = document.querySelectorAll('.opt');
-  for(var i=0;i<all.length;i++){
-    var a = all[i].getAttribute('data-a');
-    if(a === w.es) all[i].className = 'opt right';
-    else if(all[i] === btn) all[i].className = 'opt wrong';
-  }
-  document.getElementById('qJudge').className = 'judge ' + (ok?'good':'no');
-  document.getElementById('qJudge').textContent = ok ? '答对了' : '正确答案：'+w.es+'（'+w.zh+'）';
   markLog(); save(); renderTop();
+  renderQuizQ();
 }
 function qReveal(){
   if(quiz.answered) { nextQ(); return; }
@@ -1062,6 +1068,7 @@ function nextQ(){
       '<button class="btn primary" onclick="startQuiz()">再来一轮</button></div></div>';
     return;
   }
+  quiz.answered = false; quiz.lastPick = null; quiz.lastOk = false; quiz.opts = null;
   renderQuizQ();
 }
 
@@ -1194,7 +1201,7 @@ function renderBook(){
       else nextTxt = '下次复习：'+(s.due || dueDateOf(learnedOf(w.es), s.stage));
       var dirTxt = (st.dir === 'zh2es') ? '看中文说西语' : '看西语认词义';
       h += '<div class="item"><div class="l1"><span class="w">'+esc(w.zh)+'</span><span class="es2">'+esc(w.es)+'</span></div>'+
-           '<div class="z">'+esc(w.pos)+' &nbsp;|&nbsp; 复习方向：'+dirTxt+'</div>'+
+           '<div class="z">'+esc(w.pos)+' &nbsp;|&nbsp; 复习方向：'+dirTxt+' &nbsp;|&nbsp; 难度 '+(s.d||0)+'</div>'+
            '<div class="dots">'+dots+'</div>'+
            '<div class="next">学习日：'+learnedOf(w.es)+' &nbsp;|&nbsp; '+nextTxt+missTxt+
            (w.ex ? ' &nbsp;|&nbsp; '+esc(w.ex) : '')+'</div>'+
@@ -1365,7 +1372,7 @@ function renderSheet(){
   var ledger = '<div class="tscroll"><table class="tbl"><thead><tr>'
     + '<th>批</th><th>西语</th><th>词性</th><th>中文释义</th><th>节点</th><th>当前间隔</th><th>下次</th><th>状态</th><th>导入日</th><th>词表来源</th>'
     + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
-    + '<div class="note">节点行里蓝色小条是已通过的复习次数，橙色是下一次。间隔由当天反馈决定：认识逐级拉长（最长一年），模糊/忘记当天重打后走短间隔，熟知永久停止。</div>'
+    + '<div class="note">节点行里蓝色小条是已通过的复习次数，橙色是下一次。间隔由反馈与难度分决定：认识按阶梯拉长并受难度压缩（最长一年），模糊/忘记当天重打后走短间隔，熟知永久停止。</div>'
     + '<div class="btns"><button class="btn" onclick="exportLedgerCSV()">导出单词台账 CSV</button>'
     + '<button class="btn ghost" onclick="exportDailyCSV()">导出每日打卡 CSV</button></div>';
 
