@@ -36,7 +36,7 @@ body.fitscreen>.wrap{flex:1;min-height:0;overflow:hidden;padding-bottom:64px}
 body.fitscreen #v-study.on,body.fitscreen #v-quiz.on{display:flex;flex-direction:column;flex:1;min-height:0}
 body.fitscreen #studyArea,body.fitscreen #quizArea{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow:auto}
 body.fitscreen #quizArea .card{flex:0 1 auto;min-height:0;margin-top:8px;padding:14px 16px}
-body.fitscreen #studyArea .card{flex:0 1 auto;min-height:0;margin-top:auto;padding:14px 16px}
+body.fitscreen #studyArea .card{flex:1 1 auto;min-height:0;margin-top:8px;padding:14px 16px;overflow:auto}
 body.fitscreen .dirseg{margin-top:8px}
 body.fitscreen .dirseg button{padding:7px 0;font-size:13px}
 body.fitscreen .cword{font-size:clamp(20px,4.2vh,27px);margin:8px 0 2px}
@@ -47,7 +47,9 @@ body.fitscreen .ex .cn{font-size:12px;margin-top:3px}
 body.fitscreen .reveal{margin-top:8px;padding:8px 12px}
 body.fitscreen .reveal .rw{font-size:22px}
 body.fitscreen .speak{margin-top:8px;padding:4px 10px;font-size:12px}
-body.fitscreen .flipTip{margin-top:10px;padding:10px 12px;font-size:14px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:12px;text-align:center}
+.flipmod{margin-top:10px;background:var(--blue);color:#fff;border-radius:14px;padding:14px 0;text-align:center;font-size:16px;font-weight:600;box-shadow:0 2px 10px rgba(47,111,237,.25);cursor:pointer}
+.flipmod:active{transform:scale(.98)}
+body.fitscreen #ansBtns{margin-top:10px}
 body.fitscreen .btns{margin-top:8px;gap:8px}
 body.fitscreen .btn{padding:10px 0;font-size:15px;border-radius:12px}
 body.fitscreen .opt{padding:9px 12px;margin-top:6px;font-size:15px}
@@ -879,8 +881,8 @@ function renderStudy(){
       tag +
       '<div id="frontLine">' + f + '</div>' +
       '<div id="backLine" style="display:none">' + b + '</div>' +
-      '<div class="flipTip" id="flipTip">' + tip + '</div>' +
     '</div>' +
+    '<div class="flipmod" id="flipMod" onclick="flip()">点击查看西语</div>' +
     '<div class="btns" id="ansBtns" style="display:none">' +
       '<button class="btn bad" onclick="answer(0)">' + bBad + '</button>' +
       '<button class="btn mid" onclick="answer(1)">' + bMid + '</button>' +
@@ -893,8 +895,8 @@ function flip(){
   if(!f || f.style.display === 'none') return;
   f.style.display = 'none';
   document.getElementById('backLine').style.display = 'block';
-  document.getElementById('flipTip').textContent =
-    (st.dir === 'zh2es') ? '刚才说对了吗？在下面选一个' : '想起意思了吗？在下面选一个';
+  var fm = document.getElementById('flipMod');
+  if(fm) fm.style.display = 'none';
   document.getElementById('ansBtns').style.display = 'flex';
   speakCard(cur);
 }
