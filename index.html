@@ -285,7 +285,7 @@ table.tbl td.dim{color:var(--ink3);font-size:11px;white-space:nowrap}
       <label style="margin-top:14px">今天日期（一般不用改，除非你想预览未来某天）</label>
       <input type="date" id="inToday">
       <div class="btns"><button class="btn ghost" id="btnSave">保存设置</button></div>
-      <p>间隔由当天反馈决定：认识→当天不再出现，下次间隔逐级拉长，最长一年；模糊→当天至少再出现一次，之后短间隔复习；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。忘记隔 2 个别的词、模糊隔 3 个别的词后重出，直到认识或熟知；当天没打完的留到次日。忘记/模糊累加难度分（2/1），干净认识减 2，难度越高认识后的间隔越短。默认方向是看中文说西语，翻面前先出声说出西语，顶部可切换。</p>
+      <p>三个按钮：认识 / 模糊 / 忘记。当天首次就认识→完成，下次按艾宾浩斯阶梯 2、4、7、15、30、60、120、240、365 天；忘记后当天还会出现：第二次认识 60%、模糊 40%、忘记 20%；第三次认识完成并在 4 天后再现、模糊 60%、忘记 40%；未到 100% 当天继续出现。默认方向是看中文说西语，翻面前先出声说出西语，顶部可切换。</p>
     </div>
     <!-- SECTION: progress-io 进度备份与迁移 -->
     <div class="set">
@@ -556,9 +556,9 @@ for(var _i=0;_i<WORDS.length;_i++){
   if(_x){ _w.exs.push({es:_x[0], zh:_x[1], ck:_x[2]}, {es:_x[3], zh:_x[4], ck:_x[5]}); }
 }
 var RULES = [
-  ['反馈驱动间隔','认识→当天不再出现，间隔按阶梯（2、4、7、15、30、60、120、240、365 天）拉长并除以难度系数 (1+0.5×难度分)，最长一年；模糊→当天至少再出现一次，通过后短间隔（2 天）；忘记→当天必重复，通过后次日再来；熟知→永久不再安排。难度分=2×忘记次数+1×模糊次数，每次干净认识减 2：错得越多出现越频，学会后逐步回落。'],
+  ['当日掌握度与重复','当天首次就认识→今日完成 100%，下次按艾宾浩斯阶梯 2、4、7、15、30、60、120、240、365 天；当天忘记后第二次出现：认识 60%、模糊 40%、忘记 20%；第三次出现：认识 100%（今日完成，4 天后再现）、模糊 60%、忘记 40%；当天未到 100% 就继续出现，直到认识完成。'],
   ['批次与起算日','每个词所属批次由它的导入日期决定，六个复习日全部从该词的导入日起算，不与其它批次混排。本表：第 1 批 12-12 导入，第 2 批 12-13 导入。'],
-  ['当日重打','忘记隔 2 个其他词、模糊隔 3 个其他词后再次出现，直到标认识或熟知；当天没打完的留到次日继续。重打通过后的间隔按当天最差反馈算：忘记→1 天，模糊→2 天。'],
+  ['重打与记录','未达 100% 的词当天循环重出（忘记隔 2 个词，其余隔 3 个词）；当天没打完的留到次日。每个词每天的点击（忘记/模糊/认识）都会记录：词本页可见，CSV 可导出。'],
   ['复习方向','默认看中文说西语（正向回忆，先出声说出西语再翻面对答案），可切回看西语认词义。正向方向单独统计成功率。'],
   ['本次新增内容','第 2 批来自 4-3、4-4 词汇表的高亮词，以及 4-1 对话、4-2 课文里出现的新词；例句优先采用课文原句，词汇表里没有课文句的词用日常简单句补。'],
   ['待核对项','4-1 那页照片是竖拍且有手写笔记遮挡，个别词形的例句用词与教材原句可能有出入；例句列以课文原句为准的那几行可直接对照课本复核。'],
@@ -575,6 +575,7 @@ var DEF = {
   miss: {},
   retry: [],          // 今天待重新打卡的词，直到认识
   retryGap: {},       // 每个重打词还要等几个其他词才再次出现
+  hist: {},           // 每词每日点击记录 hist[es][日期] = [0/1/2, ...]
   dir: 'zh2es',           // zh2es=看中文说西语（默认），es2zh=看西语认词义
   dirStat: {answered:0, right:0},  // 仅统计 中→西 方向
   newBatch: '',                    // 新词默认导入日，空 = 今天
@@ -594,6 +595,7 @@ function load(){
     if(!o.miss) o.miss = {};
     if(!Array.isArray(o.retry)) o.retry = [];
     if(!o.retryGap || typeof o.retryGap !== 'object') o.retryGap = {};
+    if(!o.hist || typeof o.hist !== 'object') o.hist = {};
     if(!o.dirStat) o.dirStat = {answered:0, right:0};
     if(o.dir !== 'zh2es' && o.dir !== 'es2zh') o.dir = 'zh2es';
     if(typeof o.newBatch !== 'string') o.newBatch = '';
@@ -624,7 +626,7 @@ function today(){ return st.todayOverride || todayReal(); }
 function ensure(){
   for(var i=0;i<WORDS.length;i++){
     var w = WORDS[i].es;
-    if(!st.words[w]) st.words[w] = { stage: 0, due: (WORDS[i].sd || defaultBatch()), hold: false, learned: (WORDS[i].sd || defaultBatch()), iv: -1, mastered: false, fbDate: '', fb: 9, last: '', d: 0 };
+    if(!st.words[w]) st.words[w] = { stage: 0, due: (WORDS[i].sd || defaultBatch()), hold: false, learned: (WORDS[i].sd || defaultBatch()), iv: -1, mastered: false, fbDate: '', fb: 9, last: '', d: 0, cnt: 0, cntDate: '', prog: 0, progDate: '' };
     else {
       var sw0 = st.words[w];
       if(!sw0.learned) sw0.learned = st.start || todayReal();
@@ -634,6 +636,10 @@ function ensure(){
       if(typeof sw0.fbDate !== 'string') sw0.fbDate = '';
       if(typeof sw0.last !== 'string') sw0.last = '';
       if(typeof sw0.d !== 'number') sw0.d = 0;
+      if(typeof sw0.cnt !== 'number') sw0.cnt = 0;
+      if(typeof sw0.cntDate !== 'string') sw0.cntDate = '';
+      if(typeof sw0.prog !== 'number') sw0.prog = 0;
+      if(typeof sw0.progDate !== 'string') sw0.progDate = '';
     }
   }
 }
@@ -906,7 +912,7 @@ function renderStudy(){
       '<div class="btns"><button class="btn primary" onclick="go(\'quiz\')">去做测试</button></div></div>';
     return;
   }
-  var tag = '<div style="margin-bottom:2px">' + batchTag(cur.es) + '</div>';
+  var tag = '<div style="margin-bottom:2px">' + batchTag(cur.es) + ' <span class="tag">今日掌握度 ' + todayProgress(st.words[cur.es], today()) + '%</span></div>';
   var f, b, tip, bBad, bMid, bOk;
   if(st.dir === 'zh2es'){
     f = '<div class="pos">' + esc(cur.pos) + '</div>' +
@@ -943,7 +949,6 @@ function renderStudy(){
       '<button class="btn bad" onclick="answer(0)">' + bBad + '</button>' +
       '<button class="btn mid" onclick="answer(1)">' + bMid + '</button>' +
       '<button class="btn ok" onclick="answer(2)">' + bOk + '</button>' +
-      '<button class="btn master" onclick="answer(3)">熟知</button>' +
     '</div>';
 }
 function studyTap(e){
@@ -961,34 +966,46 @@ function flip(){
   document.getElementById('ansBtns').style.display = 'flex';
   speakCard(cur);
 }
+function histRecord(es, date, level){
+  if(!st.hist[es]) st.hist[es] = {};
+  if(!st.hist[es][date]) st.hist[es][date] = [];
+  st.hist[es][date].push(level);
+}
+function todayProgress(s, t){
+  return (s && s.progDate === t) ? (s.prog || 0) : 0;
+}
+/* 每日掌握度：首次认识=100%；当天第二次：认识60/模糊40/忘记20；第三次：认识100(4天后)/模糊60/忘记40 */
 function answer(level){
   if(!cur) return;
   var s = st.words[cur.es];
   var t = today();
-  if(level === 3){ // 熟知：永久不再安排复习
-    s.mastered = true; s.hold = false; s.due = null;
-    var ri3 = st.retry.indexOf(cur.es); if(ri3 >= 0) st.retry.splice(ri3, 1);
-    delete st.retryGap[cur.es];
-  } else if(level === 2){ // 认识：当天不再出现，间隔拉长
-    var wasRetry = st.retry.indexOf(cur.es) >= 0;
-    var iv;
-    if(wasRetry){ // 当天重打通过：按当天最差反馈走短间隔
-      iv = (s.fbDate === t && s.fb === 0) ? SHORT_IV.forgot : SHORT_IV.fuzzy;
-      s.iv = -1;
-    } else { // 当天第一次就认识：难度衰减后按阶梯拉长，难度越高间隔越短
-      s.d = Math.max(0, (s.d || 0) - 2);
+  if(s.cntDate !== t){ s.cnt = 0; s.cntDate = t; }
+  var k = (s.cnt || 0) + 1;
+  s.cnt = k;
+  histRecord(cur.es, t, level);
+  var completed = false, prog = 0;
+  if(level === 2){
+    if(k === 1 || k >= 3){ completed = true; prog = 100; }
+    else { prog = 60; }
+  } else if(level === 1){
+    prog = Math.min(80, k * 20);
+  } else {
+    prog = Math.min(80, (k - 1) * 20);
+  }
+  s.prog = prog; s.progDate = t;
+  if(completed){
+    if(k === 1){
       s.iv = Math.min((typeof s.iv === 'number' ? s.iv : -1) + 1, LONG_IV.length - 1);
-      iv = Math.max(1, Math.round(LONG_IV[s.iv] / (1 + 0.5 * (s.d || 0))));
+      s.due = addDays(t, LONG_IV[s.iv]);
+    } else {
+      s.iv = 1; // 第三次通过：4 天后
+      s.due = addDays(t, LONG_IV[1]);
     }
-    s.stage++; s.last = t; s.hold = false; s.due = addDays(t, iv);
-    s.fbDate = ''; s.fb = 9;
-    var ri2 = st.retry.indexOf(cur.es); if(ri2 >= 0) st.retry.splice(ri2, 1);
+    s.stage++; s.last = t; s.hold = false; s.cnt = 0;
+    var ri = st.retry.indexOf(cur.es); if(ri >= 0) st.retry.splice(ri, 1);
     delete st.retryGap[cur.es];
-  } else { // 模糊/忘记：当天隔几个词重打，直到认识或熟知
+  } else {
     s.hold = true; s.due = t;
-    if(s.fbDate !== t){ s.fbDate = t; s.fb = 9; }
-    s.fb = Math.min(s.fb, level);
-    s.d = (s.d || 0) + (level === 0 ? 2 : 1);
     if(st.retry.indexOf(cur.es) < 0) st.retry.push(cur.es);
     st.retryGap[cur.es] = (level === 0 ? FORGOT_GAP : RETRY_GAP);
   }
@@ -998,12 +1015,10 @@ function answer(level){
   }
   if(st.dir === 'zh2es'){
     st.dirStat.answered++;
-    if(level >= 2) st.dirStat.right++;
+    if(level === 2) st.dirStat.right++;
   }
   markLog(); save(); renderTop();
-  toast(level===3 ? '已标熟知，永久不再安排复习'
-        : level===2 ? '认识，当天不再出现，下次间隔拉长'
-        : (level===1 ? '隔 3 个词后今天再来一次' : '隔 2 个词后今天重打，通过后明天再来'));
+  toast(completed ? ('今日完成，下次 ' + diffDays(t, s.due) + ' 天后') : ('今日掌握度 ' + prog + '%'));
   renderStudy();
 }
 
@@ -1256,6 +1271,12 @@ function removeWord(es){
   save(); renderTop(); renderBook(); renderStudy();
   toast('已移除 ' + es);
 }
+function histTxt(es){
+  var t = today(), h = st.hist[es] && st.hist[es][t];
+  if(!h || !h.length) return '无';
+  var names = ['忘记','模糊','认识'];
+  return h.map(function(x){ return names[x]; }).join('→');
+}
 function renderBook(){
   var h = importPanel();
   var groups = batchGroups();
@@ -1297,9 +1318,9 @@ function renderBook(){
       else nextTxt = '下次复习：'+(s.due || dueDateOf(learnedOf(w.es), s.stage));
       var dirTxt = (st.dir === 'zh2es') ? '看中文说西语' : '看西语认词义';
       h += '<div class="item"><div class="l1"><span class="w">'+esc(w.zh)+'</span><span class="es2">'+esc(w.es)+'</span></div>'+
-           '<div class="z">'+esc(w.pos)+' &nbsp;|&nbsp; 复习方向：'+dirTxt+' &nbsp;|&nbsp; 难度 '+(s.d||0)+'</div>'+
+           '<div class="z">'+esc(w.pos)+' &nbsp;|&nbsp; 复习方向：'+dirTxt+' &nbsp;|&nbsp; 今日掌握度 '+todayProgress(s,today())+'%</div>'+
            '<div class="dots">'+dots+'</div>'+
-           '<div class="next">学习日：'+learnedOf(w.es)+' &nbsp;|&nbsp; '+nextTxt+missTxt+
+           '<div class="next">学习日：'+learnedOf(w.es)+' &nbsp;|&nbsp; '+nextTxt+missTxt+' &nbsp;|&nbsp; 今日点击：'+histTxt(w.es)+
            (w.ex ? ' &nbsp;|&nbsp; '+esc(w.ex) : '')+'</div>'+
            '<button class="rm" onclick="removeWord(\''+esc(w.es)+'\')">移除此词</button></div>';
     }
@@ -1468,7 +1489,7 @@ function renderSheet(){
   var ledger = '<div class="tscroll"><table class="tbl"><thead><tr>'
     + '<th>批</th><th>西语</th><th>词性</th><th>中文释义</th><th>节点</th><th>当前间隔</th><th>下次</th><th>状态</th><th>导入日</th><th>词表来源</th>'
     + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
-    + '<div class="note">节点行里蓝色小条是已通过的复习次数，橙色是下一次。间隔由反馈与难度分决定：认识按阶梯拉长并受难度压缩（最长一年），模糊/忘记当天重打后走短间隔，熟知永久停止。</div>'
+    + '<div class="note">节点行里蓝色小条是已通过的复习次数，橙色是下一次。当天掌握度 100% 才完成；下次间隔按艾宾浩斯阶梯 2、4、7、15、30…；忘记后按 20% 步进当天重复，第三次认识完成并在 4 天后再现。</div>'
     + '<div class="btns"><button class="btn" onclick="exportLedgerCSV()">导出单词台账 CSV</button>'
     + '<button class="btn ghost" onclick="exportDailyCSV()">导出每日打卡 CSV</button></div>';
 
@@ -1553,7 +1574,7 @@ function batchName(sd){
 function exportLedgerCSV(){
   var head = ['批次','序号','西语','词性','中文释义','例句（西语）','例句（中文）',
     '当前间隔(天)',
-    '导入日','当前节点','状态','下次复习','掌握条件','词表来源','导出日期'];
+    '导入日','当前节点','状态','下次复习','掌握条件','词表来源','每日点击记录','导出日期'];
   var rows = [head];
   var n = 0;
   for(var i=0;i<WORDS.length;i++){
@@ -1565,7 +1586,7 @@ function exportLedgerCSV(){
     rows.push([batchName(sd), n, w.es, w.pos, w.zh, w.ex || '', w.exZh || '',
       (s.mastered ? '—' : (s.last && s.due ? diffDays(s.last, s.due) : '—')), sd,
       s.mastered ? '已掌握（熟知）' : (s.stage === 0 ? '未开始' : '已复习 ' + s.stage + ' 次'),
-      stt[0], wordDueDate(w.es) || '-', '标记熟知', w.src || '自建词', today()]);
+      stt[0], wordDueDate(w.es) || '-', '认识完成', w.src || '自建词', JSON.stringify(st.hist[w.es] || {}), today()]);
   }
   dumpCsv(rows, '西语单词复习台账_' + today() + '.csv');
 }
